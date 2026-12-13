@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AgentLedger.Api/AgentLedger.Api.csproj" />
+    <Project Path="src/AgentLedger.Core/AgentLedger.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AgentLedger.Core.Tests/AgentLedger.Core.Tests.csproj" />
+  </Folder>
+</Solution>

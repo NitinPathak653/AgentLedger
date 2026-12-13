@@ -482,6 +482,6 @@ $RECYCLE.BIN/
 *.swp
 
 # Local Claude files
- CLAUDE.local.md
+CLAUDE.local.md
 .claude/settings.local.json
 .env
