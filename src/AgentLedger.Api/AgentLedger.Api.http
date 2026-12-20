@@ -1,6 +1,18 @@
-@AgentLedger.Api_HostAddress = http://localhost:5116
 
-GET {{AgentLedger.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+@baseUrl = http://localhost:5116
+
+GET {{baseUrl}}/health
 
 ###
+
+GET {{baseUrl}}/vendors
+
+###
+
+# PO-1005 is one of the short deliveries: 4 laptops ordered, 3 received
+GET {{baseUrl}}/purchase-orders/PO-1005
+
+###
+
+# Does not exist: expect 404
+GET {{baseUrl}}/purchase-orders/PO-9999
