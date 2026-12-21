@@ -1,6 +1,36 @@
-
+# Change the port to the http one in Properties/launchSettings.json
 @baseUrl = http://localhost:5116
+# After request 2, paste the invoiceId from its response here
+@invoiceId = 01a2985b-79d1-7089-a3b1-130f8b793f2c
 
+### 1. Empty ledger
+GET {{baseUrl}}/ledger/trial-balance
+
+### 2. Record a matched invoice for PO-1004 (dev only)
+POST {{baseUrl}}/dev/invoices/from-po/PO-1004
+
+### 3. The same again: expect 409, the invoice already exists
+POST {{baseUrl}}/dev/invoices/from-po/PO-1004
+
+### 4. We owe 7,420 EUR
+GET {{baseUrl}}/ledger/trial-balance
+
+### 5. Pay it (dev only)
+POST {{baseUrl}}/dev/invoices/{{invoiceId}}/pay
+
+### 6. Pay it again: expect 409
+POST {{baseUrl}}/dev/invoices/{{invoiceId}}/pay
+
+### 7. Accounts payable is back to zero
+GET {{baseUrl}}/ledger/trial-balance
+
+### 8. An invoice in another currency (INR)
+POST {{baseUrl}}/dev/invoices/from-po/PO-1022
+
+### 9. Every journal entry, newest first
+GET {{baseUrl}}/ledger/journal
+
+### Step 3 requests
 GET {{baseUrl}}/health
 
 ###
@@ -9,10 +39,4 @@ GET {{baseUrl}}/vendors
 
 ###
 
-# PO-1005 is one of the short deliveries: 4 laptops ordered, 3 received
 GET {{baseUrl}}/purchase-orders/PO-1005
-
-###
-
-# Does not exist: expect 404
-GET {{baseUrl}}/purchase-orders/PO-9999

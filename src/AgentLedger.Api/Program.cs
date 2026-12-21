@@ -1,4 +1,5 @@
 using AgentLedger.Api.Data;
+using AgentLedger.Api.Ledger;
 using AgentLedger.Core.Purchasing;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,6 +11,9 @@ builder.Services.AddDbContext<AgentLedgerDbContext>(options => options
     .UseNpgsql(builder.Configuration.GetConnectionString("AgentLedger"))
     .UseSeeding((db, _) => SeedData.Seed(db))
     .UseAsyncSeeding((db, _, cancellationToken) => SeedData.SeedAsync(db, cancellationToken)));
+
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<LedgerService>();
 
 var app = builder.Build();
 
@@ -41,6 +45,8 @@ app.MapGet("/purchase-orders/{poNumber}", async (string poNumber, AgentLedgerDbC
         po.Lines.Select(l => new PurchaseOrderLineDto(l.ItemCode, l.Description, l.Quantity, l.UnitPrice.Amount)).ToList(),
         receipts.Select(r => new GoodsReceiptDto(r.ReceivedOn, r.Lines.ToDictionary(l => l.ItemCode, l => l.QuantityReceived))).ToList()));
 });
+
+app.MapLedgerEndpoints();
 
 app.Run();
 
