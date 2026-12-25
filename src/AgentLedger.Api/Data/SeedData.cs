@@ -1,3 +1,4 @@
+using AgentLedger.Core.Policy;
 using AgentLedger.Core.Purchasing;
 using AgentLedger.Core.Vendors;
 using Microsoft.EntityFrameworkCore;
@@ -29,17 +30,33 @@ public static class SeedData
 
     public static void Seed(DbContext db)
     {
-        if (db.Set<Vendor>().Any()) return; // never seed twice
-        AddEverything(db);
+        // Each part checks its own table, so a database seeded in Step 3 still gets the Step 5 policies.
+        if (!db.Set<Vendor>().Any()) AddEverything(db);
+        if (!db.Set<AgentPolicy>().Any()) AddAgentPolicies(db);
         db.SaveChanges();
     }
 
     public static async Task SeedAsync(DbContext db, CancellationToken cancellationToken)
     {
-        if (await db.Set<Vendor>().AnyAsync(cancellationToken)) return;
-        AddEverything(db);
+        if (!await db.Set<Vendor>().AnyAsync(cancellationToken)) AddEverything(db);
+        if (!await db.Set<AgentPolicy>().AnyAsync(cancellationToken)) AddAgentPolicies(db);
         await db.SaveChangesAsync(cancellationToken);
     }
+
+    /// <summary>
+    /// The limits of our one AP agent, per currency. Roughly the same value in each
+    /// currency: review above about 5,000 EUR, never above about 25,000 EUR.
+    /// </summary>
+    private static void AddAgentPolicies(DbContext db)
+    {
+        const string agent = "agent:ap-agent-1";
+        db.AddRange(
+            new AgentPolicy(agent, "EUR", humanReviewThreshold: 5_000m, maxSinglePayment: 25_000m, dailyBudget: 10_000m),
+            new AgentPolicy(agent, "USD", humanReviewThreshold: 5_000m, maxSinglePayment: 25_000m, dailyBudget: 10_000m),
+            new AgentPolicy(agent, "GBP", humanReviewThreshold: 4_000m, maxSinglePayment: 20_000m, dailyBudget: 8_000m),
+            new AgentPolicy(agent, "INR", humanReviewThreshold: 400_000m, maxSinglePayment: 2_000_000m, dailyBudget: 800_000m));
+    }
+
 
     private static void AddEverything(DbContext db)
     {

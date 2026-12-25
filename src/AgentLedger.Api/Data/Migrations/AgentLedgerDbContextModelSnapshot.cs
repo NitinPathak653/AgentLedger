@@ -265,6 +265,51 @@ namespace AgentLedger.Api.Data.Migrations
                     b.ToTable("PaymentProposals");
                 });
 
+            modelBuilder.Entity("AgentLedger.Core.Policy.AgentPolicy", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character(3)")
+                        .IsFixedLength();
+
+                    b.Property<decimal>("DailyBudget")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<decimal>("HumanReviewThreshold")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal>("MaxSinglePayment")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<string>("RequestedBy")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RequestedBy", "Currency")
+                        .IsUnique();
+
+                    b.ToTable("AgentPolicies", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AgentPolicies_Limits_Positive", "\"HumanReviewThreshold\" > 0 AND \"MaxSinglePayment\" > 0 AND \"DailyBudget\" > 0");
+
+                            t.HasCheckConstraint("CK_AgentPolicies_Threshold_NotAboveCap", "\"HumanReviewThreshold\" <= \"MaxSinglePayment\"");
+                        });
+                });
+
             modelBuilder.Entity("AgentLedger.Core.Purchasing.GoodsReceipt", b =>
                 {
                     b.Property<Guid>("Id")

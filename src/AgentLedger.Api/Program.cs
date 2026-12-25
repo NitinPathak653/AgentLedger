@@ -1,5 +1,7 @@
 using AgentLedger.Api.Data;
 using AgentLedger.Api.Ledger;
+using AgentLedger.Api.Policy;
+using AgentLedger.Core.Policy;
 using AgentLedger.Core.Purchasing;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,6 +16,8 @@ builder.Services.AddDbContext<AgentLedgerDbContext>(options => options
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<LedgerService>();
+builder.Services.AddSingleton(PolicyEngine.CreateDefault());
+builder.Services.AddScoped<PaymentPolicyService>();
 
 var app = builder.Build();
 
@@ -47,6 +51,7 @@ app.MapGet("/purchase-orders/{poNumber}", async (string poNumber, AgentLedgerDbC
 });
 
 app.MapLedgerEndpoints();
+app.MapPolicyEndpoints();
 
 app.Run();
 

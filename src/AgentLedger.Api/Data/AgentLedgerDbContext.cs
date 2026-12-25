@@ -1,6 +1,7 @@
 using AgentLedger.Core.Invoices;
 using AgentLedger.Core.Ledger;
 using AgentLedger.Core.Payments;
+using AgentLedger.Core.Policy;
 using AgentLedger.Core.Purchasing;
 using AgentLedger.Core.Vendors;
 using Microsoft.EntityFrameworkCore;
@@ -16,6 +17,8 @@ public class AgentLedgerDbContext(DbContextOptions<AgentLedgerDbContext> options
     public DbSet<PaymentProposal> PaymentProposals => Set<PaymentProposal>();
     public DbSet<JournalEntry> JournalEntries => Set<JournalEntry>();
     public DbSet<LedgerEntry> LedgerEntries => Set<LedgerEntry>();
+    public DbSet<AgentPolicy> AgentPolicies => Set<AgentPolicy>();
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

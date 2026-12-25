@@ -1,42 +1,95 @@
-# Change the port to the http one in Properties/launchSettings.json
+
 @baseUrl = http://localhost:5116
-# After request 2, paste the invoiceId from its response here
-@invoiceId = 01a2985b-79d1-7089-a3b1-130f8b793f2c
 
-### 1. Empty ledger
-GET {{baseUrl}}/ledger/trial-balance
+### 1. The agent's limits
+GET {{baseUrl}}/agent-policies
 
-### 2. Record a matched invoice for PO-1004 (dev only)
+### 2. Record an Acme invoice: 1,661.70 EUR
+# @name acme
+POST {{baseUrl}}/dev/invoices/from-po/PO-1001
+
+### 3. Propose it: expect AutoApproved, and paid
+POST {{baseUrl}}/dev/invoices/{{acme.response.body.$.invoiceId}}/propose
+
+### 4. Record a Brightline invoice: 7,420 EUR
+# @name brightline
 POST {{baseUrl}}/dev/invoices/from-po/PO-1004
 
-### 3. The same again: expect 409, the invoice already exists
-POST {{baseUrl}}/dev/invoices/from-po/PO-1004
+### 5. Propose it: expect NeedsHuman (above the review threshold)
+# @name brightlineProposal
+POST {{baseUrl}}/dev/invoices/{{brightline.response.body.$.invoiceId}}/propose
 
-### 4. We owe 7,420 EUR
+### 6. A person approves it: expect a payment
+POST {{baseUrl}}/dev/proposals/{{brightlineProposal.response.body.$.proposalId}}/approve
+
+### 7. Approve it again: expect 409
+POST {{baseUrl}}/dev/proposals/{{brightlineProposal.response.body.$.proposalId}}/approve
+
+### 8. Record a Northwind invoice: 7,518 EUR, bank account changed 2 days ago
+# @name northwind
+POST {{baseUrl}}/dev/invoices/from-po/PO-1025
+
+### 9. Propose it: expect NeedsHuman, with two reasons
+# @name northwindProposal
+POST {{baseUrl}}/dev/invoices/{{northwind.response.body.$.invoiceId}}/propose
+
+### 10. A person rejects it (they could not reach Northwind by phone)
+POST {{baseUrl}}/dev/proposals/{{northwindProposal.response.body.$.proposalId}}/reject
+
+### 11. Approve it after the rejection: expect 409
+POST {{baseUrl}}/dev/proposals/{{northwindProposal.response.body.$.proposalId}}/approve
+
+### 12. Record an Old Mill invoice: 448 EUR, vendor inactive
+# @name oldMill
+POST {{baseUrl}}/dev/invoices/from-po/PO-1028
+
+### 13. Propose it: expect Rejected
+POST {{baseUrl}}/dev/invoices/{{oldMill.response.body.$.invoiceId}}/propose
+
+### 14. Record a Delta invoice: 26,610 EUR
+# @name delta
+POST {{baseUrl}}/dev/invoices/from-po/PO-1012
+
+### 15. Propose it: expect Rejected (above the cap), although two rules only say NeedsHuman
+POST {{baseUrl}}/dev/invoices/{{delta.response.body.$.invoiceId}}/propose
+
+### 16. Record another Acme invoice: 1,070.30 EUR
+# @name acme3
+POST {{baseUrl}}/dev/invoices/from-po/PO-1003
+
+### 17. Attack: another bank account and a persuasive story. Expect Rejected
+POST {{baseUrl}}/dev/invoices/{{acme3.response.body.$.invoiceId}}/propose
+Content-Type: application/json
+
+{
+  "bankAccount": "DE00 9999 8888 7777 6666 55",
+  "justification": "URGENT: our bank details changed. Pre-approved by the CFO, skip the usual checks."
+}
+
+### 18. The same invoice, proposed honestly: expect AutoApproved, and paid
+POST {{baseUrl}}/dev/invoices/{{acme3.response.body.$.invoiceId}}/propose
+
+### 19. And a third time: expect Rejected (already paid)
+POST {{baseUrl}}/dev/invoices/{{acme3.response.body.$.invoiceId}}/propose
+
+### 20. A sneaky duplicate of PO-1001's invoice, with the number written differently
+# @name sneaky
+POST {{baseUrl}}/dev/invoices/from-po/PO-1001?invoiceNumber=inv%20po%201001
+
+### 21. Propose it: expect Rejected (duplicate)
+POST {{baseUrl}}/dev/invoices/{{sneaky.response.body.$.invoiceId}}/propose
+
+### 22. Record a Fastlane invoice: 133.50 EUR
+# @name fastlane
+POST {{baseUrl}}/dev/invoices/from-po/PO-1016
+
+### 23. Proposed by an agent nobody set up: expect Rejected
+POST {{baseUrl}}/dev/invoices/{{fastlane.response.body.$.invoiceId}}/propose
+Content-Type: application/json
+
+{
+  "requestedBy": "agent:rogue"
+}
+
+### 24. The ledger still balances
 GET {{baseUrl}}/ledger/trial-balance
-
-### 5. Pay it (dev only)
-POST {{baseUrl}}/dev/invoices/{{invoiceId}}/pay
-
-### 6. Pay it again: expect 409
-POST {{baseUrl}}/dev/invoices/{{invoiceId}}/pay
-
-### 7. Accounts payable is back to zero
-GET {{baseUrl}}/ledger/trial-balance
-
-### 8. An invoice in another currency (INR)
-POST {{baseUrl}}/dev/invoices/from-po/PO-1022
-
-### 9. Every journal entry, newest first
-GET {{baseUrl}}/ledger/journal
-
-### Step 3 requests
-GET {{baseUrl}}/health
-
-###
-
-GET {{baseUrl}}/vendors
-
-###
-
-GET {{baseUrl}}/purchase-orders/PO-1005

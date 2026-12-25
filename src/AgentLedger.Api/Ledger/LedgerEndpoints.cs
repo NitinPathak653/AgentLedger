@@ -1,7 +1,6 @@
 using AgentLedger.Api.Data;
 using AgentLedger.Core.Invoices;
 using AgentLedger.Core.Ledger;
-using AgentLedger.Core.Payments;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -46,14 +45,15 @@ public static class LedgerEndpoints
 
         // DEV ONLY. Pretends an invoice arrived and matched its PO exactly.
         // Step 8 (extraction) and Step 9 (3-way match) replace this.
-        app.MapPost("/dev/invoices/from-po/{poNumber}", async (string poNumber, AgentLedgerDbContext db,
+        app.MapPost("/dev/invoices/from-po/{poNumber}", async (string poNumber, string? invoiceNumber, AgentLedgerDbContext db,
             LedgerService ledger, TimeProvider clock, CancellationToken ct) =>
         {
             var po = await db.PurchaseOrders.SingleOrDefaultAsync(p => p.PoNumber == poNumber, ct);
             if (po is null) return Results.NotFound();
 
             var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
-            var invoice = new Invoice(po.VendorId, $"INV-{po.PoNumber}", po.PoNumber, today, po.Total);
+            var invoice = new Invoice(po.VendorId, invoiceNumber ?? $"INV-{po.PoNumber}", po.PoNumber, today, po.Total);
+
             foreach (var line in po.Lines)
                 invoice.AddLine(line.ItemCode, line.Description, line.Quantity, line.UnitPrice.Amount);
             invoice.MarkMatched(); // pretend: the real 3-way match comes in Step 9
@@ -69,40 +69,9 @@ public static class LedgerEndpoints
                 return Results.Conflict(new { error = $"An invoice for {poNumber} already exists." });
             }
         });
-
-        // DEV ONLY. Creates a proposal, approves it by hand (no policy engine until Step 5) and pays it.
-        app.MapPost("/dev/invoices/{invoiceId:guid}/pay", async (Guid invoiceId, AgentLedgerDbContext db,
-            LedgerService ledger, TimeProvider clock, CancellationToken ct) =>
-        {
-            var invoice = await db.Invoices.SingleOrDefaultAsync(i => i.Id == invoiceId, ct);
-            if (invoice is null) return Results.NotFound();
-            var vendor = await db.Vendors.SingleAsync(v => v.Id == invoice.VendorId, ct);
-
-            var now = clock.GetUtcNow();
-            var proposal = new PaymentProposal(invoice.Id, vendor.Id, invoice.Total, vendor.ApprovedBankAccount,
-                DateOnly.FromDateTime(now.UtcDateTime), requestedBy: "human:dev",
-                justification: "Paid by hand from the Step 4 dev endpoint", createdAt: now);
-            proposal.SendToHuman("No policy engine yet (Step 5)");
-            proposal.ApproveByHuman("Approved by hand while testing the ledger");
-            db.PaymentProposals.Add(proposal);
-
-            try
-            {
-                var entry = await ledger.PayAsync(proposal, ct);
-                return Results.Ok(JournalEntryDto.From(entry));
-            }
-            catch (InvalidOperationException ex) // a domain rule said no, e.g. the invoice is already Paid
-            {
-                return Results.Conflict(new { error = ex.Message });
-            }
-            catch (DbUpdateException ex) when (IsUniqueViolation(ex)) // the database said no
-            {
-                return Results.Conflict(new { error = "The database refused a second payment for this invoice." });
-            }
-        });
     }
 
-    private static bool IsUniqueViolation(DbUpdateException ex) =>
+    internal static bool IsUniqueViolation(DbUpdateException ex) =>
         ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation };
 }
 
