@@ -4,6 +4,8 @@ using AgentLedger.Core.Payments;
 using AgentLedger.Core.Policy;
 using AgentLedger.Core.Purchasing;
 using AgentLedger.Core.Vendors;
+using AgentLedger.Api.Payments;
+using AgentLedger.Core.Audit;
 using Microsoft.EntityFrameworkCore;
 
 namespace AgentLedger.Api.Data;
@@ -18,6 +20,8 @@ public class AgentLedgerDbContext(DbContextOptions<AgentLedgerDbContext> options
     public DbSet<JournalEntry> JournalEntries => Set<JournalEntry>();
     public DbSet<LedgerEntry> LedgerEntries => Set<LedgerEntry>();
     public DbSet<AgentPolicy> AgentPolicies => Set<AgentPolicy>();
+    public DbSet<AuditEntry> AuditLog => Set<AuditEntry>();
+    public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -35,25 +39,25 @@ public class AgentLedgerDbContext(DbContextOptions<AgentLedgerDbContext> options
         // Every SaveChanges and SaveChangesAsync call ends up in one of these two overloads.
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
-        RefuseLedgerEdits();
+        RefuseAppendOnlyEdits();
         return base.SaveChanges(acceptAllChangesOnSuccess);
     }
 
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
-        RefuseLedgerEdits();
+        RefuseAppendOnlyEdits();
         return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
     }
 
-    /// <summary>The ledger is append-only: new entries yes, edits and deletes never.</summary>
-    private void RefuseLedgerEdits()
+    /// <summary>The ledger and the audit log are append-only: new rows yes, edits and deletes never.</summary>
+    private void RefuseAppendOnlyEdits()
     {
         var edited = ChangeTracker.Entries()
-            .Where(e => e.Entity is JournalEntry or LedgerEntry)
+            .Where(e => e.Entity is JournalEntry or LedgerEntry or AuditEntry)
             .Where(e => e.State is EntityState.Modified or EntityState.Deleted)
             .ToList();
 
         if (edited.Count > 0)
-            throw new InvalidOperationException("The ledger is append-only. Post a reversal instead of changing or deleting an entry.");
+            throw new InvalidOperationException("The ledger and the audit log are append-only. Add a new entry instead of changing or deleting one.");
     }
 }

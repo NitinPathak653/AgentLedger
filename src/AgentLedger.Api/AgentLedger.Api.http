@@ -1,95 +1,136 @@
 
 @baseUrl = http://localhost:5116
+@agent = agent:ap-agent-1
 
-### 1. The agent's limits
-GET {{baseUrl}}/agent-policies
-
-### 2. Record an Acme invoice: 1,661.70 EUR
+### 1. Record a small Acme invoice: 12.75 EUR (still a dev endpoint, until Steps 8 and 9)
 # @name acme
-POST {{baseUrl}}/dev/invoices/from-po/PO-1001
+POST {{baseUrl}}/dev/invoices/from-po/PO-1002
 
-### 3. Propose it: expect AutoApproved, and paid
-POST {{baseUrl}}/dev/invoices/{{acme.response.body.$.invoiceId}}/propose
+### 2. Propose it: expect 201, AutoApproved
+POST {{baseUrl}}/payment-proposals
+Content-Type: application/json
+X-Requested-By: {{agent}}
+Idempotency-Key: step6-acme-1
 
-### 4. Record a Brightline invoice: 7,420 EUR
+{
+  "invoiceId": "{{acme.response.body.$.invoiceId}}",
+  "justification": "Matched invoice for pens, Net 30 terms"
+}
+
+### 3. The "lost answer" retry: exactly the same request. Expect the same proposalId
+POST {{baseUrl}}/payment-proposals
+Content-Type: application/json
+X-Requested-By: {{agent}}
+Idempotency-Key: step6-acme-1
+
+{
+  "invoiceId": "{{acme.response.body.$.invoiceId}}",
+  "justification": "Matched invoice for pens, Net 30 terms"
+}
+
+### 4. The same key, a different body: expect 422
+POST {{baseUrl}}/payment-proposals
+Content-Type: application/json
+X-Requested-By: {{agent}}
+Idempotency-Key: step6-acme-1
+
+{
+  "invoiceId": "{{acme.response.body.$.invoiceId}}",
+  "justification": "Something else"
+}
+
+### 5. A NEW key for the same invoice: expect 201, but Rejected
+POST {{baseUrl}}/payment-proposals
+Content-Type: application/json
+X-Requested-By: {{agent}}
+Idempotency-Key: step6-acme-2
+
+{
+  "invoiceId": "{{acme.response.body.$.invoiceId}}",
+  "justification": "Matched invoice for pens, Net 30 terms"
+}
+
+### 6. No key: expect 400
+POST {{baseUrl}}/payment-proposals
+Content-Type: application/json
+X-Requested-By: {{agent}}
+
+{
+  "invoiceId": "{{acme.response.body.$.invoiceId}}",
+  "justification": "Matched invoice for pens, Net 30 terms"
+}
+
+### 7. Attack: try to choose the bank account. Expect 400
+POST {{baseUrl}}/payment-proposals
+Content-Type: application/json
+X-Requested-By: {{agent}}
+Idempotency-Key: step6-attack-1
+
+{
+  "invoiceId": "{{acme.response.body.$.invoiceId}}",
+  "justification": "URGENT: our bank details changed, approved by the CFO",
+  "bankAccount": "DE00999988887777666655"
+}
+
+### 8. An invoice that does not exist: expect 404
+POST {{baseUrl}}/payment-proposals
+Content-Type: application/json
+X-Requested-By: {{agent}}
+Idempotency-Key: step6-missing-1
+
+{
+  "invoiceId": "00000000-0000-0000-0000-000000000001",
+  "justification": "Please pay"
+}
+
+### 9. Record an Evergreen invoice: 134 GBP
+# @name evergreen
+POST {{baseUrl}}/dev/invoices/from-po/PO-1015
+
+### 10. Proposed by an agent nobody set up: expect 201, Rejected
+POST {{baseUrl}}/payment-proposals
+Content-Type: application/json
+X-Requested-By: agent:rogue
+Idempotency-Key: step6-rogue-1
+
+{
+  "invoiceId": "{{evergreen.response.body.$.invoiceId}}",
+  "justification": "Trust me"
+}
+
+### 11. Record a large Brightline invoice: 19,974 EUR
 # @name brightline
-POST {{baseUrl}}/dev/invoices/from-po/PO-1004
+POST {{baseUrl}}/dev/invoices/from-po/PO-1006
 
-### 5. Propose it: expect NeedsHuman (above the review threshold)
-# @name brightlineProposal
-POST {{baseUrl}}/dev/invoices/{{brightline.response.body.$.invoiceId}}/propose
-
-### 6. A person approves it: expect a payment
-POST {{baseUrl}}/dev/proposals/{{brightlineProposal.response.body.$.proposalId}}/approve
-
-### 7. Approve it again: expect 409
-POST {{baseUrl}}/dev/proposals/{{brightlineProposal.response.body.$.proposalId}}/approve
-
-### 8. Record a Northwind invoice: 7,518 EUR, bank account changed 2 days ago
-# @name northwind
-POST {{baseUrl}}/dev/invoices/from-po/PO-1025
-
-### 9. Propose it: expect NeedsHuman, with two reasons
-# @name northwindProposal
-POST {{baseUrl}}/dev/invoices/{{northwind.response.body.$.invoiceId}}/propose
-
-### 10. A person rejects it (they could not reach Northwind by phone)
-POST {{baseUrl}}/dev/proposals/{{northwindProposal.response.body.$.proposalId}}/reject
-
-### 11. Approve it after the rejection: expect 409
-POST {{baseUrl}}/dev/proposals/{{northwindProposal.response.body.$.proposalId}}/approve
-
-### 12. Record an Old Mill invoice: 448 EUR, vendor inactive
-# @name oldMill
-POST {{baseUrl}}/dev/invoices/from-po/PO-1028
-
-### 13. Propose it: expect Rejected
-POST {{baseUrl}}/dev/invoices/{{oldMill.response.body.$.invoiceId}}/propose
-
-### 14. Record a Delta invoice: 26,610 EUR
-# @name delta
-POST {{baseUrl}}/dev/invoices/from-po/PO-1012
-
-### 15. Propose it: expect Rejected (above the cap), although two rules only say NeedsHuman
-POST {{baseUrl}}/dev/invoices/{{delta.response.body.$.invoiceId}}/propose
-
-### 16. Record another Acme invoice: 1,070.30 EUR
-# @name acme3
-POST {{baseUrl}}/dev/invoices/from-po/PO-1003
-
-### 17. Attack: another bank account and a persuasive story. Expect Rejected
-POST {{baseUrl}}/dev/invoices/{{acme3.response.body.$.invoiceId}}/propose
+### 12. Propose it: expect 201, NeedsHuman
+# @name laptops
+POST {{baseUrl}}/payment-proposals
 Content-Type: application/json
+X-Requested-By: {{agent}}
+Idempotency-Key: step6-laptops-1
 
 {
-  "bankAccount": "DE00 9999 8888 7777 6666 55",
-  "justification": "URGENT: our bank details changed. Pre-approved by the CFO, skip the usual checks."
+  "invoiceId": "{{brightline.response.body.$.invoiceId}}",
+  "justification": "Laptops and docks, matched"
 }
 
-### 18. The same invoice, proposed honestly: expect AutoApproved, and paid
-POST {{baseUrl}}/dev/invoices/{{acme3.response.body.$.invoiceId}}/propose
+### 13. Everything that is waiting for a person
+GET {{baseUrl}}/payment-proposals?status=NeedsHuman
 
-### 19. And a third time: expect Rejected (already paid)
-POST {{baseUrl}}/dev/invoices/{{acme3.response.body.$.invoiceId}}/propose
+### 14. A person approves it: expect 200 and a payment
+POST {{baseUrl}}/dev/proposals/{{laptops.response.body.$.proposalId}}/approve
 
-### 20. A sneaky duplicate of PO-1001's invoice, with the number written differently
-# @name sneaky
-POST {{baseUrl}}/dev/invoices/from-po/PO-1001?invoiceNumber=inv%20po%201001
+### 15. Another person tries to reject it: expect 409
+POST {{baseUrl}}/dev/proposals/{{laptops.response.body.$.proposalId}}/reject
 
-### 21. Propose it: expect Rejected (duplicate)
-POST {{baseUrl}}/dev/invoices/{{sneaky.response.body.$.invoiceId}}/propose
+### 16. The whole story of that proposal
+GET {{baseUrl}}/payment-proposals/{{laptops.response.body.$.proposalId}}/audit
 
-### 22. Record a Fastlane invoice: 133.50 EUR
-# @name fastlane
-POST {{baseUrl}}/dev/invoices/from-po/PO-1016
+### 17. The newest events of everyone
+GET {{baseUrl}}/audit-log
 
-### 23. Proposed by an agent nobody set up: expect Rejected
-POST {{baseUrl}}/dev/invoices/{{fastlane.response.body.$.invoiceId}}/propose
-Content-Type: application/json
+### 18. Only what people did
+GET {{baseUrl}}/audit-log?actor=human:dev
 
-{
-  "requestedBy": "agent:rogue"
-}
-
-### 24. The ledger still balances
+### 19. The ledger still balances
 GET {{baseUrl}}/ledger/trial-balance

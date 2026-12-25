@@ -1,0 +1,71 @@
+using System.Net.Http.Json;
+using System.Text.Json;
+using AgentLedger.Api.Data;
+using AgentLedger.Core.Policy;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace AgentLedger.Api.Tests;
+
+/// <summary>
+/// Runs the real API in memory against a real Postgres, in its own database
+/// ("agentledger_tests"), which is dropped and rebuilt at the start of every test run.
+/// </summary>
+public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
+{
+    private const string TestDatabase =
+        "Host=localhost;Port=5432;Database=agentledger_tests;Username=postgres;Password=agentledger-dev";
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Development"); // we need the /dev endpoint that records invoices
+        builder.UseSetting("ConnectionStrings:AgentLedger", TestDatabase);
+        builder.UseSetting("Logging:LogLevel:Microsoft.EntityFrameworkCore.Database.Command", "Warning");
+    }
+
+    public async Task InitializeAsync()
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AgentLedgerDbContext>();
+        await db.Database.EnsureDeletedAsync();
+        await db.Database.MigrateAsync(); // all migrations, then the seed data
+    }
+
+    Task IAsyncLifetime.DisposeAsync() => Task.CompletedTask;
+
+    /// <summary>Runs some code against the test database directly, without going through HTTP.</summary>
+    public async Task<T> WithDbAsync<T>(Func<AgentLedgerDbContext, Task<T>> work)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        return await work(scope.ServiceProvider.GetRequiredService<AgentLedgerDbContext>());
+    }
+
+    public Task AddPolicyAsync(string requester, decimal threshold, decimal cap, decimal budget) =>
+        WithDbAsync(async db =>
+        {
+            db.AgentPolicies.Add(new AgentPolicy(requester, "EUR", threshold, cap, budget));
+            return await db.SaveChangesAsync();
+        });
+
+    /// <summary>Records a matched invoice for a purchase order and returns its id.</summary>
+    public async Task<Guid> RecordInvoiceAsync(string poNumber)
+    {
+        var response = await CreateClient().PostAsync($"/dev/invoices/from-po/{poNumber}", content: null);
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("invoiceId").GetGuid();
+    }
+
+    public Task<HttpResponseMessage> ProposeAsync(Guid invoiceId, string? key,
+        string justification = "Matched invoice, Net 30 terms", string requester = "agent:ap-agent-1")
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, "/payment-proposals")
+        {
+            Content = JsonContent.Create(new { invoiceId, justification }),
+        };
+        request.Headers.Add("X-Requested-By", requester);
+        if (key is not null) request.Headers.Add("Idempotency-Key", key);
+        return CreateClient().SendAsync(request);
+    }
+}

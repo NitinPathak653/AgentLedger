@@ -4,6 +4,7 @@
     <Project Path="src/AgentLedger.Core/AgentLedger.Core.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/AgentLedger.Api.Tests/AgentLedger.Api.Tests.csproj" />
     <Project Path="tests/AgentLedger.Core.Tests/AgentLedger.Core.Tests.csproj" />
   </Folder>
 </Solution>
