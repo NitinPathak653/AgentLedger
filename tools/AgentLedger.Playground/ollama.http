@@ -1,0 +1,15 @@
+### Is Ollama running?
+GET http://localhost:11434
+
+### One question, one answer
+POST http://localhost:11434/api/chat
+Content-Type: application/json
+
+{
+  "model": "llama3.2:3b",
+  "stream": false,
+  "messages": [
+    { "role": "user", "content": "In one sentence: what is an invoice?" }
+  ],
+  "options": { "temperature": 0 }
+}

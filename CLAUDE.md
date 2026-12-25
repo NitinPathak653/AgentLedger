@@ -14,9 +14,15 @@ An agent may read, compare and propose payments; only deterministic C# rules
 - Every payment proposal goes through `PaymentProposalService`: one transaction,
   requester lock first, vendor lock second, then load.
 - The ledger and the audit log are append-only (C# guard plus database triggers).
+- All AI code lives in `AgentLedger.AI` and talks to models only through `IChatClient`.
+  `ChatClientFactory` is the only class that knows the provider.
+- LLM output is untrusted input: validate it in C#. Never let a model calculate,
+  and never take a bank account from its answer.
+- Every LLM call sets `Temperature` and `MaxOutputTokens`. Unit tests use a fake `IChatClient`.
 
 ## Commands
 
 - Build: `dotnet build`
 - Test: `dotnet test` (needs Postgres: `docker compose up -d`)
 - Run the API: `dotnet run --project src/AgentLedger.Api`
+- AI experiments: `dotnet run --project tools/AgentLedger.Playground -- hello` (needs Ollama and `llama3.2:3b`)
