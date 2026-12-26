@@ -3,10 +3,12 @@ using System.Net;
 using AgentLedger.AI;
 using AgentLedger.Playground;
 using AgentLedger.AI.Extraction;
+using AgentLedger.AI.Contracts;
 
 var settings = AiSettings.FromEnvironment();
 using var chat = ChatClientFactory.Create(settings);
 var experiments = new Experiments(chat);
+var contracts = new ContractExperiments(new TextEmbedder(ChatClientFactory.CreateEmbeddingGenerator(settings)));
 
 var name = args.FirstOrDefault() ?? "help";
 var text = string.Join(' ', args.Skip(1)); // everything after the experiment's name
@@ -30,6 +32,9 @@ try
         case "chat": await experiments.ChatAsync(); break;
         case "ask": await experiments.AskAsync(text); break;
         case "read": Console.WriteLine(PdfTextReader.Read(File.ReadAllBytes(text))); break;
+        case "similar": await contracts.SimilarAsync(); break;
+        case "chunks": ContractExperiments.Chunks(text); break;
+        case "nearest": await contracts.NearestAsync(args.ElementAtOrDefault(1) ?? "", string.Join(' ', args.Skip(2))); break;
         case "extract": await new ExtractionExperiment(chat).RunAsync(text); break;
         default:
             Console.WriteLine("Experiments: hello, stream, system, tokens, temperature, memory, window, invent, sum, chat, ask <question>");
@@ -38,7 +43,7 @@ try
 }
 catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
 {
-    Console.Error.WriteLine($"Ollama is running, but it does not have this model. Run: ollama pull {settings.Model}");
+    Console.Error.WriteLine($"Ollama is running, but it does not have this model. Run: ollama pull {settings.Model} and ollama pull {settings.EmbeddingModel}");
     return 2;
 }
 catch (HttpRequestException ex)

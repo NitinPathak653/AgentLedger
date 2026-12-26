@@ -6,6 +6,7 @@ using AgentLedger.Core.Purchasing;
 using AgentLedger.Core.Vendors;
 using AgentLedger.Api.Payments;
 using AgentLedger.Core.Audit;
+using AgentLedger.Api.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace AgentLedger.Api.Data;
@@ -22,10 +23,13 @@ public class AgentLedgerDbContext(DbContextOptions<AgentLedgerDbContext> options
     public DbSet<AgentPolicy> AgentPolicies => Set<AgentPolicy>();
     public DbSet<AuditEntry> AuditLog => Set<AuditEntry>();
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
+    public DbSet<ContractDocument> ContractDocuments => Set<ContractDocument>();
+    public DbSet<ContractChunk> ContractChunks => Set<ContractChunk>();
 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.HasPostgresExtension("vector"); // pgvector: adds the column type "vector"
         // Finds every IEntityTypeConfiguration<T> class in this project and applies it.
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AgentLedgerDbContext).Assembly);
     }

@@ -24,6 +24,10 @@ An agent may read, compare and propose payments; only deterministic C# rules
 - Only `InvoiceMatchService` marks an invoice as matched. `ThreeWayMatcher` in Core decides; it counts what earlier invoices for the same order already billed. Lock the order first.
 - `MismatchExplainer` only writes text for people. No code may read it, and match findings
   never repeat text from the invoice.
+- Contracts are cut by `ContractChunker` (one clause = one chunk) and embedded only through
+  `TextEmbedder`, which adds the right prefix. If the way of cutting changes, change `Recipe`.
+- Every search in contract chunks filters by `VendorId`. The caller names the vendor;
+  never take it from the document or from a model.
 
 ## Commands
 
@@ -33,3 +37,5 @@ An agent may read, compare and propose payments; only deterministic C# rules
 - AI experiments: `dotnet run --project tools/AgentLedger.Playground -- hello` (needs Ollama and `llama3.2:3b`)
 - Sample invoices: `dotnet run --project tools/AgentLedger.SampleInvoices`, then
   `dotnet run --project tools/AgentLedger.Playground -- extract data/invoices/01-acme.pdf`
+- Sample contracts: `dotnet run --project tools/AgentLedger.SampleContracts`, then
+  `dotnet run --project tools/AgentLedger.Playground -- chunks data/contracts/acme-office-supplies.md`

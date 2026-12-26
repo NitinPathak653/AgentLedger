@@ -28,10 +28,14 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("ConnectionStrings:AgentLedger", TestDatabase);
         builder.UseSetting("Logging:LogLevel:Microsoft.EntityFrameworkCore.Database.Command", "Warning");
         builder.ConfigureServices(services => services.AddTransient<IChatClient>(_ => Model)); // replaces the real model
+        builder.ConfigureServices(services => services.AddTransient<IEmbeddingGenerator<string, Embedding<float>>>(_ => Embeddings));
     }
 
     /// <summary>The fake model. A test sets it before it uploads an invoice.</summary>
     public FakeChatClient Model { get; set; } = new(FakeChatClient.Says("{}"));
+
+    /// <summary>The fake embedding model. It counts the texts it was sent.</summary>
+    public FakeEmbeddingGenerator Embeddings { get; set; } = new();
 
     public async Task InitializeAsync()
     {

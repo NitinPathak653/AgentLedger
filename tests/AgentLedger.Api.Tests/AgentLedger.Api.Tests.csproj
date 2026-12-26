@@ -25,6 +25,7 @@
 
   <ItemGroup>
     <Compile Include="..\AgentLedger.AI.Tests\FakeChatClient.cs" Link="FakeChatClient.cs" />
+    <Compile Include="..\AgentLedger.AI.Tests\FakeEmbeddingGenerator.cs" Link="FakeEmbeddingGenerator.cs" />
   </ItemGroup>
 
 </Project>

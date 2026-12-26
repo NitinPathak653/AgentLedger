@@ -11,7 +11,8 @@ public enum AuditAction
     ExtractionFailed, // the AI read a document, and a person has to look at it
     InvoiceMatched,    // it agrees with the purchase order and the goods receipts
     InvoiceMismatched, // it does not, and the details say why
-    MismatchExplained  // a text for people about a mismatch; it decides nothing
+    MismatchExplained,  // a text for people about a mismatch; it decides nothing
+    ContractIngested   // a contract was cut into chunks and stored for searching
 }
 
 /// <summary>

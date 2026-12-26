@@ -11,6 +11,8 @@ using AgentLedger.AI;
 using AgentLedger.AI.Extraction;
 using AgentLedger.Api.Invoices;
 using AgentLedger.AI.Matching;
+using AgentLedger.AI.Contracts;
+using AgentLedger.Api.Contracts;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,7 +21,7 @@ builder.Services.AddProblemDetails(); // every error has the same JSON shape
 builder.Services.AddValidation();     // checks [Required], [StringLength], ... before the endpoint runs
 
 builder.Services.AddDbContext<AgentLedgerDbContext>(options => options
-    .UseNpgsql(builder.Configuration.GetConnectionString("AgentLedger"))
+    .UseNpgsql(builder.Configuration.GetConnectionString("AgentLedger"), npgsql => npgsql.UseVector())
     .UseSeeding((db, _) => SeedData.Seed(db))
     .UseAsyncSeeding((db, _, cancellationToken) => SeedData.SeedAsync(db, cancellationToken)));
 
@@ -34,6 +36,9 @@ builder.Services.AddScoped<InvoiceExtractor>();
 builder.Services.AddScoped<InvoiceUploadService>();
 builder.Services.AddScoped<MismatchExplainer>();
 builder.Services.AddScoped<InvoiceMatchService>();
+builder.Services.AddSingleton(services => ChatClientFactory.CreateEmbeddingGenerator(services.GetRequiredService<AiSettings>()));
+builder.Services.AddScoped<TextEmbedder>();
+builder.Services.AddScoped<ContractIngestionService>();
 
 var app = builder.Build();
 
@@ -54,6 +59,7 @@ app.MapGet("/health", () => Results.Ok(new { status = "ok", service = "AgentLedg
 app.MapVendorEndpoints();
 app.MapPurchaseOrderEndpoints();
 app.MapInvoiceEndpoints();
+app.MapContractEndpoints();
 app.MapLedgerEndpoints();
 app.MapPolicyEndpoints();
 app.MapPaymentProposalEndpoints();
