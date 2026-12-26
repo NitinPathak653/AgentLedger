@@ -26,7 +26,7 @@ public class PaymentProposalService(AgentLedgerDbContext db, PaymentPolicyServic
         var requestHash = IdempotencyRecord.Hash(request);
 
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
-        await LockAsync($"requester:{requestedBy}", ct); // one request at a time per requester
+        await db.LockAsync($"requester:{requestedBy}", ct); // one request at a time per requester
 
         // 1. Have we answered this request before?
         var earlier = await db.IdempotencyRecords
@@ -40,7 +40,7 @@ public class PaymentProposalService(AgentLedgerDbContext db, PaymentPolicyServic
         var vendorId = await db.Invoices.Where(i => i.Id == request.InvoiceId)
             .Select(i => (Guid?)i.VendorId).SingleOrDefaultAsync(ct);
         if (vendorId is null) return new ProposeResult(ProposeOutcome.InvoiceNotFound);
-        await LockAsync($"vendor:{vendorId}", ct); // one decision at a time per vendor
+        await db.LockAsync($"vendor:{vendorId}", ct); // one decision at a time per vendor
 
         var invoice = await db.Invoices.SingleAsync(i => i.Id == request.InvoiceId, ct);
         var vendor = await db.Vendors.SingleAsync(v => v.Id == invoice.VendorId, ct);
@@ -113,14 +113,7 @@ public class PaymentProposalService(AgentLedgerDbContext db, PaymentPolicyServic
             .Select(p => (Guid?)p.VendorId).SingleOrDefaultAsync(ct);
         if (vendorId is null) return null;
 
-        await LockAsync($"vendor:{vendorId}", ct);
+        await db.LockAsync($"vendor:{vendorId}", ct);
         return await db.PaymentProposals.SingleAsync(p => p.Id == proposalId, ct);
     }
-
-    /// <summary>
-    /// Waits until no other transaction holds this lock, then holds it until our transaction ends.
-    /// Always lock the requester before the vendor: a fixed order means no deadlocks.
-    /// </summary>
-    private Task LockAsync(string name, CancellationToken ct) =>
-        db.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock(hashtextextended({name}, 0))", ct);
 }

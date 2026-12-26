@@ -128,7 +128,7 @@ public class PaymentProposalTests(ApiFactory api)
         // Three invoices from three vendors, about 7,000 EUR each, and a budget with room for only one.
         await api.AddPolicyAsync("agent:budget-test", threshold: 10_000m, cap: 10_000m, budget: 10_000m);
         var invoiceIds = new List<Guid>();
-        foreach (var po in new[] { "PO-1005", "PO-1010", "PO-1021" })
+        foreach (var po in new[] { "PO-1004", "PO-1010", "PO-1021" })
             invoiceIds.Add(await api.RecordInvoiceAsync(po));
 
         await Task.WhenAll(invoiceIds.Select(id => api.ProposeAsync(id, NewKey(), requester: "agent:budget-test")));

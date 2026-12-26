@@ -51,14 +51,15 @@ public class Invoice
     public void AddLine(string itemCode, string description, decimal quantity, decimal unitPrice) =>
         _lines.Add(new InvoiceLine(itemCode, description, quantity, new Money(unitPrice, Total.Currency)));
 
-    public void MarkMatched() => MoveTo(InvoiceStatus.Matched, from: InvoiceStatus.Received);
-    public void MarkMismatched() => MoveTo(InvoiceStatus.Mismatched, from: InvoiceStatus.Received);
-    public void MarkPaid() => MoveTo(InvoiceStatus.Paid, from: InvoiceStatus.Matched);
+    // A mismatched invoice may be matched again, for example after the missing goods have arrived.
+    public void MarkMatched() => MoveTo(InvoiceStatus.Matched, InvoiceStatus.Received, InvoiceStatus.Mismatched);
+    public void MarkMismatched() => MoveTo(InvoiceStatus.Mismatched, InvoiceStatus.Received, InvoiceStatus.Mismatched);
+    public void MarkPaid() => MoveTo(InvoiceStatus.Paid, InvoiceStatus.Matched);
 
-    private void MoveTo(InvoiceStatus next, InvoiceStatus from)
+    private void MoveTo(InvoiceStatus next, params InvoiceStatus[] allowedFrom)
     {
-        if (Status != from)
-            throw new InvalidOperationException($"Invoice {InvoiceNumber} is {Status}; it must be {from} to become {next}.");
+        if (!allowedFrom.Contains(Status))
+            throw new InvalidOperationException($"Invoice {InvoiceNumber} is {Status}; it must be {string.Join(" or ", allowedFrom)} to become {next}.");
         Status = next;
     }
 }

@@ -21,6 +21,9 @@ An agent may read, compare and propose payments; only deterministic C# rules
 - Every LLM call sets `Temperature` and `MaxOutputTokens`. Unit tests use a fake `IChatClient`.
 - Invoices are read by `InvoiceExtractor`: the model copies text, `InvoiceValidator` checks it. `ExtractedInvoice` is untrusted; only `InvoiceValidator` creates an `InvoiceData`.
 - Every extracted value must appear in the document. One retry, then a person. An uploaded invoice is `Received`, never `Matched`.
+- Only `InvoiceMatchService` marks an invoice as matched. `ThreeWayMatcher` in Core decides; it counts what earlier invoices for the same order already billed. Lock the order first.
+- `MismatchExplainer` only writes text for people. No code may read it, and match findings
+  never repeat text from the invoice.
 
 ## Commands
 

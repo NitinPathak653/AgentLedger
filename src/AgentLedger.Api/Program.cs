@@ -10,6 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using AgentLedger.AI;
 using AgentLedger.AI.Extraction;
 using AgentLedger.Api.Invoices;
+using AgentLedger.AI.Matching;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,6 +32,8 @@ builder.Services.AddSingleton(AiSettings.FromEnvironment());
 builder.Services.AddSingleton(services => ChatClientFactory.Create(services.GetRequiredService<AiSettings>()));
 builder.Services.AddScoped<InvoiceExtractor>();
 builder.Services.AddScoped<InvoiceUploadService>();
+builder.Services.AddScoped<MismatchExplainer>();
+builder.Services.AddScoped<InvoiceMatchService>();
 
 var app = builder.Build();
 

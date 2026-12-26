@@ -139,7 +139,7 @@ public partial class InvoiceValidator(string pdfText, IReadOnlyCollection<Vendor
     }
 
     /// <summary>The value of every number in the document, so that 1070.30 also matches a printed 1,070.30.</summary>
-    private static HashSet<decimal> AmountsIn(string text)
+    internal static HashSet<decimal> AmountsIn(string text)
     {
         var amounts = new HashSet<decimal>();
         foreach (Match match in NumberPattern().Matches(text))

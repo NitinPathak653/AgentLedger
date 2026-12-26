@@ -1,5 +1,6 @@
 using AgentLedger.Api.Data;
 using AgentLedger.Core.Invoices;
+using AgentLedger.Api.Invoices;
 using AgentLedger.Core.Ledger;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -43,31 +44,30 @@ public static class LedgerEndpoints
 
         if (!app.Environment.IsDevelopment()) return;
 
-        // DEV ONLY. Pretends an invoice arrived and matched its PO exactly.
-        // Step 8 (extraction) and Step 9 (3-way match) replace this.
-        app.MapPost("/dev/invoices/from-po/{poNumber}", async (string poNumber, string? invoiceNumber, AgentLedgerDbContext db,
-            LedgerService ledger, TimeProvider clock, CancellationToken ct) =>
+        // DEV ONLY. Pretends an invoice arrived that copies its purchase order. The match is real.
+        app.MapPost("/dev/invoices/from-po/{poNumber}", async (string poNumber, string? invoiceNumber,
+            AgentLedgerDbContext db, InvoiceMatchService matcher, TimeProvider clock, CancellationToken ct) =>
         {
             var po = await db.PurchaseOrders.SingleOrDefaultAsync(p => p.PoNumber == poNumber, ct);
             if (po is null) return Results.NotFound();
 
             var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
             var invoice = new Invoice(po.VendorId, invoiceNumber ?? $"INV-{po.PoNumber}", po.PoNumber, today, po.Total);
-
             foreach (var line in po.Lines)
                 invoice.AddLine(line.ItemCode, line.Description, line.Quantity, line.UnitPrice.Amount);
-            invoice.MarkMatched(); // pretend: the real 3-way match comes in Step 9
 
             db.Invoices.Add(invoice);
             try
             {
-                var entry = await ledger.RecordInvoiceAsync(invoice, ct);
-                return Results.Ok(new { invoiceId = invoice.Id, invoice.InvoiceNumber, journalEntry = JournalEntryDto.From(entry) });
+                await db.SaveChangesAsync(ct); // Received, like an uploaded one
             }
             catch (DbUpdateException ex) when (IsUniqueViolation(ex))
             {
                 return Results.Conflict(new { error = $"An invoice for {poNumber} already exists." });
             }
+
+            var (_, result) = (await matcher.MatchAsync(invoice.Id, ct))!.Value;
+            return Results.Ok(new { invoiceId = invoice.Id, invoice.InvoiceNumber, status = invoice.Status.ToString(), findings = result.Findings.Select(f => f.Message) });
         });
     }
 

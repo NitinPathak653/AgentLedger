@@ -2,6 +2,8 @@ using System.Text.Json;
 using AgentLedger.Core.Ledger;
 using AgentLedger.Core.Payments;
 using AgentLedger.Core.Policy;
+using AgentLedger.Core.Invoices;
+using AgentLedger.Core.Matching;
 
 namespace AgentLedger.Core.Audit;
 
@@ -10,6 +12,7 @@ public static class AuditTrail
 {
     public const string PolicyEngineActor = "system:policy-engine";
     public const string LedgerActor = "system:ledger";
+    public const string MatcherActor = "system:three-way-match";
 
     /// <summary>The requester asked for a payment. The reason is the requester's own justification.</summary>
     public static AuditEntry Proposed(PaymentProposal proposal, string idempotencyKey) =>
@@ -55,6 +58,19 @@ public static class AuditTrail
             amount = payment.TotalDebits.ToString(),
             bankAccount = proposal.BankAccount,
         });
+
+        /// <summary>The 3-way match gave its answer. The details keep every finding and every difference we let pass.</summary>
+    public static AuditEntry Matched(Invoice invoice, MatchResult result, DateTimeOffset now) =>
+        new(now, MatcherActor, result.IsMatch ? AuditAction.InvoiceMatched : AuditAction.InvoiceMismatched,
+            nameof(Invoice), invoice.Id,
+            result.IsMatch
+                ? $"Agrees with purchase order {invoice.PoNumber} and its goods receipts"
+                : $"{result.Findings.Count} problem(s): {string.Join(", ", result.Findings.Select(f => f.Problem).Distinct())}",
+            JsonSerializer.Serialize(new
+            {
+                findings = result.Findings.Select(f => new { problem = f.Problem.ToString(), itemCode = f.ItemCode, message = f.Message }),
+                acceptedDifferences = result.AcceptedDifferences,
+            }));
 
     private static AuditEntry About(PaymentProposal proposal, DateTimeOffset at, string actor,
         AuditAction action, string reason, object details) =>

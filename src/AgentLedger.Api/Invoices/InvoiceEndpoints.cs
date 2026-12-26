@@ -1,6 +1,9 @@
 using AgentLedger.AI.Extraction;
 using AgentLedger.Api.Data;
 using AgentLedger.Core.Invoices;
+using AgentLedger.AI.Matching;
+using AgentLedger.Api.Audit;
+using AgentLedger.Core.Matching;
 using Microsoft.EntityFrameworkCore;
 
 namespace AgentLedger.Api.Invoices;
@@ -25,6 +28,35 @@ public static class InvoiceEndpoints
             await db.Invoices.SingleOrDefaultAsync(i => i.Id == id, ct) is { } invoice
                 ? Results.Ok(InvoiceDto.From(invoice))
                 : Results.NotFound());
+        invoices.MapPost("/{id:guid}/match", MatchAsync)
+            .Produces<InvoiceMatchDto>()
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+
+        // The whole story of one invoice, oldest first.
+        invoices.MapGet("/{id:guid}/audit", async (Guid id, AgentLedgerDbContext db, CancellationToken ct) =>
+        {
+            var entries = await db.AuditLog.Where(a => a.EntityId == id).OrderBy(a => a.Id).ToListAsync(ct);
+            return entries.Count == 0 ? Results.NotFound() : Results.Ok(entries.Select(AuditEntryDto.From));
+        });
+    }
+
+    /// <summary>200 for both answers: "it does not match" is a result of the check, not an error.</summary>
+    private static async Task<IResult> MatchAsync(Guid id, InvoiceMatchService service, CancellationToken ct)
+    {
+        (Invoice Invoice, MatchResult Result)? match;
+        try
+        {
+            match = await service.MatchAsync(id, ct);
+        }
+        catch (InvalidOperationException ex) // the state machine said no: already matched, or paid
+        {
+            return Results.Problem(ex.Message, statusCode: StatusCodes.Status409Conflict);
+        }
+        if (match is not var (invoice, result)) return Results.NotFound();
+
+        var explanation = result.IsMatch ? null : await service.ExplainAsync(invoice, result, ct);
+        return Results.Ok(InvoiceMatchDto.From(invoice, result, explanation));
     }
 
     private static async Task<IResult> UploadAsync(IFormFile file, InvoiceUploadService service, CancellationToken ct)
@@ -75,4 +107,13 @@ record InvoiceDto(Guid Id, Guid VendorId, string InvoiceNumber, string PoNumber,
     public static InvoiceDto From(Invoice i) => new(i.Id, i.VendorId, i.InvoiceNumber, i.PoNumber, i.InvoiceDate,
         i.Total.Amount, i.Total.Currency, i.Status.ToString(),
         i.Lines.Select(l => new InvoiceLineDto(l.ItemCode, l.Description, l.Quantity, l.UnitPrice.Amount)).ToList());
+}
+record MatchFindingDto(string Problem, string? ItemCode, string Message);
+record InvoiceMatchDto(Guid InvoiceId, string InvoiceNumber, string Status, List<MatchFindingDto> Findings,
+    IReadOnlyList<string> AcceptedDifferences, string? Explanation, bool ExplanationWrittenByModel)
+{
+    public static InvoiceMatchDto From(Invoice invoice, MatchResult result, MismatchExplanation? explanation) => new(
+        invoice.Id, invoice.InvoiceNumber, invoice.Status.ToString(),
+        result.Findings.Select(f => new MatchFindingDto(f.Problem.ToString(), f.ItemCode, f.Message)).ToList(),
+        result.AcceptedDifferences, explanation?.Text, explanation?.WrittenByModel ?? false);
 }

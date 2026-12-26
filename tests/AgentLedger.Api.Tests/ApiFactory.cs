@@ -8,6 +8,8 @@ using Microsoft.EntityFrameworkCore;
 using AgentLedger.AI.Tests;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
+using AgentLedger.Core.Common;
+using AgentLedger.Core.Invoices;
 
 namespace AgentLedger.Api.Tests;
 
@@ -62,6 +64,21 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("invoiceId").GetGuid();
     }
+
+    /// <summary>
+    /// Stores an invoice that copies a purchase order, as if it had just been uploaded: Received, not matched.
+    /// </summary>
+    public Task<Guid> StoreReceivedInvoiceAsync(string poNumber, string invoiceNumber, decimal priceFactor = 1m) =>
+        WithDbAsync(async db =>
+        {
+            var po = await db.PurchaseOrders.SingleAsync(p => p.PoNumber == poNumber);
+            var invoice = new Invoice(po.VendorId, invoiceNumber, po.PoNumber, po.OrderDate, new Money(po.Total.Amount * priceFactor, po.Currency));
+            foreach (var line in po.Lines)
+                invoice.AddLine(line.ItemCode, line.Description, line.Quantity, line.UnitPrice.Amount * priceFactor);
+            db.Invoices.Add(invoice);
+            await db.SaveChangesAsync();
+            return invoice.Id;
+        });
 
     public Task<HttpResponseMessage> ProposeAsync(Guid invoiceId, string? key,
         string justification = "Matched invoice, Net 30 terms", string requester = "agent:ap-agent-1")

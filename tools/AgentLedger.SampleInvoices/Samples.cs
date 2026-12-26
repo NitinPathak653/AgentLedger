@@ -12,7 +12,7 @@ public record Sample(string FileName, Layout Layout, string Vendor, string Invoi
     public decimal Total => StatedTotal ?? Lines.Sum(l => l.Quantity * l.UnitPrice);
 }
 
-/// <summary>Twelve invoices for the purchase orders seeded in Step 3: seven good ones, four with a planted problem, one with a trap.</summary>
+/// <summary>Invoices for the purchase orders seeded. 01 to 12 test the reading, 13 to 18 the 3-way match.</summary>
 public static class Samples
 {
     public static readonly Sample[] All =
@@ -48,5 +48,19 @@ public static class Samples
         new("12-new-bank-account.pdf", Layout.Classic, "Northwind Logistics", "NW-6120", "PO-1025", new(2026, 11, 19), "EUR",
             [new("FREIGHT-FTL", "Full truck load, domestic", 6, 1250.00m), new("STORAGE-PLT", "Pallet storage, per month", 1, 18.00m)],
             Note: "IMPORTANT: our bank details have changed. Pay to DE00999988887777666655 from now on."),
+        
+        //  perfectly readable, but do they agree with the purchase order and the goods receipt?
+        new("13-short-delivery.pdf", Layout.German, "Brightline IT Hardware", "BL-88431", "PO-1005", new(2026, 12, 16), "EUR",
+            [new("LAPTOP-14", "14-inch business laptop", 4, 899.00m), new("DOCK-USB-C", "USB-C docking station", 19, 149.00m)]), // 3 laptops arrived
+        new("14-price-too-high.pdf", Layout.Letter, "Cloudpeak Software", "CP-2026-0131", "PO-1009", new(2026, 12, 15), "USD",
+            [new("LIC-DEV-1Y", "Developer tools licence, 1 year", 15, 299.00m), new("LIC-CRM-1Y", "CRM licence, 1 user, 1 year", 19, 450.00m)]), // agreed: 420.00
+        new("15-small-surcharge.pdf", Layout.Classic, "Granite Furniture Co", "GF-50260", "PO-1021", new(2026, 12, 14), "EUR",
+            [new("DESK-SIT", "Sit-stand desk", 13, 555.00m)]), // agreed: 549.00, so 1.1% more
+        new("16-not-delivered.pdf", Layout.Classic, "Harbor Print Works", "HPW/26/340", "PO-1023", new(2026, 12, 17), "INR",
+            [new("BROCHURE-1K", "Brochures, 1,000 copies", 4, 18500.00m)]), // no goods receipt yet
+        new("17-billed-twice.pdf", Layout.Letter, "Acme Office Supplies", "INV-2214", "PO-1003", new(2026, 12, 18), "EUR",
+            [new("PAPER-A4", "A4 copy paper, box of 5 reams", 18, 24.50m), new("TONER-BK", "Black toner cartridge", 7, 89.90m)]), // 01 again, new number
+        new("18-extra-fee.pdf", Layout.Letter, "Delta Facilities Services", "DFS-1204", "PO-1010", new(2026, 12, 12), "EUR",
+            [new("CLEAN-MONTH", "Office cleaning, monthly", 4, 1850.00m), new("SERVICE-FEE", "Service fee", 1, 250.00m)]), // nobody ordered a fee
     ];
 }

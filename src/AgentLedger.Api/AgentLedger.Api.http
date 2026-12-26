@@ -134,3 +134,29 @@ GET {{baseUrl}}/audit-log?actor=human:dev
 
 ### 19. The ledger still balances
 GET {{baseUrl}}/ledger/trial-balance
+
+
+@invoiceId = 01a2b2f3-ff1f-7e45-a1f7-d98f22cf9dea
+
+### Match it: expect 200, Matched or Mismatched
+POST {{baseUrl}}/invoices/{{invoiceId}}/match
+
+### The whole story of this invoice
+GET {{baseUrl}}/invoices/{{invoiceId}}/audit
+
+### Propose to pay it. Change the key for each invoice
+POST {{baseUrl}}/payment-proposals
+Content-Type: application/json
+X-Requested-By: {{agent}}
+Idempotency-Key: step9-1
+
+{
+  "invoiceId": "{{invoiceId}}",
+  "justification": "Please pay, it is urgent"
+}
+
+### The missing brochures arrive (dev only)
+POST {{baseUrl}}/dev/purchase-orders/PO-1023/receive-rest
+
+### The ledger still balances
+GET {{baseUrl}}/ledger/trial-balance
