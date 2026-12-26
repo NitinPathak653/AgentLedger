@@ -5,6 +5,8 @@ using AgentLedger.Core.Policy;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using AgentLedger.AI.Tests;
+using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AgentLedger.Api.Tests;
@@ -23,7 +25,11 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseEnvironment("Development"); // we need the /dev endpoint that records invoices
         builder.UseSetting("ConnectionStrings:AgentLedger", TestDatabase);
         builder.UseSetting("Logging:LogLevel:Microsoft.EntityFrameworkCore.Database.Command", "Warning");
+        builder.ConfigureServices(services => services.AddTransient<IChatClient>(_ => Model)); // replaces the real model
     }
+
+    /// <summary>The fake model. A test sets it before it uploads an invoice.</summary>
+    public FakeChatClient Model { get; set; } = new(FakeChatClient.Says("{}"));
 
     public async Task InitializeAsync()
     {
@@ -69,3 +75,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         return CreateClient().SendAsync(request);
     }
 }
+
+/// <summary>All test classes in this collection share one ApiFactory and run one after the other.</summary>
+[CollectionDefinition("api")]
+public class ApiCollection : ICollectionFixture<ApiFactory>;

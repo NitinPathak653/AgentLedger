@@ -2,16 +2,27 @@ using Microsoft.Extensions.AI;
 
 namespace AgentLedger.AI.Tests;
 
-/// <summary>Stands in for a real model: returns a fixed answer and remembers what it was sent.</summary>
-public sealed class FakeChatClient(ChatResponse answer) : IChatClient
+/// <summary>
+/// Stands in for a real model: gives fixed answers, one per call (the last one repeats),
+/// and remembers what it was sent.
+/// </summary>
+public sealed class FakeChatClient(params ChatResponse[] answers) : IChatClient
 {
     public int Calls { get; private set; }
-    public List<ChatMessage> Messages { get; private set; } = [];
+    public List<ChatMessage> Messages { get; private set; } = []; // of the latest call
     public ChatOptions? Options { get; private set; }
+
+    public static ChatResponse Says(string text, ChatFinishReason? reason = null) =>
+        new(new ChatMessage(ChatRole.Assistant, text))
+        {
+            FinishReason = reason ?? ChatFinishReason.Stop,
+            Usage = new UsageDetails { InputTokenCount = 100, OutputTokenCount = 20 },
+        };
 
     public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages,
         ChatOptions? options = null, CancellationToken cancellationToken = default)
     {
+        var answer = answers[Math.Min(Calls, answers.Length - 1)];
         Calls++;
         Messages = messages.ToList();
         Options = options;

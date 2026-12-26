@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\AgentLedger.Core\AgentLedger.Core.csproj" />
+    <ProjectReference Include="..\AgentLedger.AI\AgentLedger.AI.csproj" />
   </ItemGroup>
 
 </Project>

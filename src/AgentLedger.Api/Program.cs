@@ -7,6 +7,9 @@ using AgentLedger.Api.Purchasing;
 using AgentLedger.Api.Vendors;
 using AgentLedger.Core.Policy;
 using Microsoft.EntityFrameworkCore;
+using AgentLedger.AI;
+using AgentLedger.AI.Extraction;
+using AgentLedger.Api.Invoices;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,6 +27,10 @@ builder.Services.AddSingleton(PolicyEngine.CreateDefault());
 builder.Services.AddScoped<LedgerService>();
 builder.Services.AddScoped<PaymentPolicyService>();
 builder.Services.AddScoped<PaymentProposalService>();
+builder.Services.AddSingleton(AiSettings.FromEnvironment());
+builder.Services.AddSingleton(services => ChatClientFactory.Create(services.GetRequiredService<AiSettings>()));
+builder.Services.AddScoped<InvoiceExtractor>();
+builder.Services.AddScoped<InvoiceUploadService>();
 
 var app = builder.Build();
 
@@ -43,6 +50,7 @@ app.MapGet("/health", () => Results.Ok(new { status = "ok", service = "AgentLedg
 
 app.MapVendorEndpoints();
 app.MapPurchaseOrderEndpoints();
+app.MapInvoiceEndpoints();
 app.MapLedgerEndpoints();
 app.MapPolicyEndpoints();
 app.MapPaymentProposalEndpoints();

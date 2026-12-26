@@ -23,4 +23,8 @@
     <ProjectReference Include="..\..\src\AgentLedger.Api\AgentLedger.Api.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\AgentLedger.AI.Tests\FakeChatClient.cs" Link="FakeChatClient.cs" />
+  </ItemGroup>
+
 </Project>

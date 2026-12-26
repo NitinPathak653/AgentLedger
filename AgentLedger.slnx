@@ -11,5 +11,6 @@
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/AgentLedger.Playground/AgentLedger.Playground.csproj" />
+    <Project Path="tools/AgentLedger.SampleInvoices/AgentLedger.SampleInvoices.csproj" />
   </Folder>
 </Solution>

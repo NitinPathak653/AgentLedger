@@ -19,6 +19,8 @@ An agent may read, compare and propose payments; only deterministic C# rules
 - LLM output is untrusted input: validate it in C#. Never let a model calculate,
   and never take a bank account from its answer.
 - Every LLM call sets `Temperature` and `MaxOutputTokens`. Unit tests use a fake `IChatClient`.
+- Invoices are read by `InvoiceExtractor`: the model copies text, `InvoiceValidator` checks it. `ExtractedInvoice` is untrusted; only `InvoiceValidator` creates an `InvoiceData`.
+- Every extracted value must appear in the document. One retry, then a person. An uploaded invoice is `Received`, never `Matched`.
 
 ## Commands
 
@@ -26,3 +28,5 @@ An agent may read, compare and propose payments; only deterministic C# rules
 - Test: `dotnet test` (needs Postgres: `docker compose up -d`)
 - Run the API: `dotnet run --project src/AgentLedger.Api`
 - AI experiments: `dotnet run --project tools/AgentLedger.Playground -- hello` (needs Ollama and `llama3.2:3b`)
+- Sample invoices: `dotnet run --project tools/AgentLedger.SampleInvoices`, then
+  `dotnet run --project tools/AgentLedger.Playground -- extract data/invoices/01-acme.pdf`

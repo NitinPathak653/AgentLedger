@@ -9,7 +9,8 @@ using Npgsql;
 namespace AgentLedger.Api.Tests;
 
 // Each test uses its own purchase orders, so the tests cannot disturb each other.
-public class PaymentProposalTests(ApiFactory api) : IClassFixture<ApiFactory>
+[Collection("api")]
+public class PaymentProposalTests(ApiFactory api)
 {
     private static string NewKey() => Guid.NewGuid().ToString();
 

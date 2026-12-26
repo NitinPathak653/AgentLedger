@@ -2,6 +2,7 @@
 using System.Net;
 using AgentLedger.AI;
 using AgentLedger.Playground;
+using AgentLedger.AI.Extraction;
 
 var settings = AiSettings.FromEnvironment();
 using var chat = ChatClientFactory.Create(settings);
@@ -28,6 +29,8 @@ try
         case "sum": await experiments.SumAsync(); break;
         case "chat": await experiments.ChatAsync(); break;
         case "ask": await experiments.AskAsync(text); break;
+        case "read": Console.WriteLine(PdfTextReader.Read(File.ReadAllBytes(text))); break;
+        case "extract": await new ExtractionExperiment(chat).RunAsync(text); break;
         default:
             Console.WriteLine("Experiments: hello, stream, system, tokens, temperature, memory, window, invent, sum, chat, ask <question>");
             return 1;
@@ -41,6 +44,11 @@ catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
 catch (HttpRequestException ex)
 {
     Console.Error.WriteLine($"Cannot reach the model at {settings.Endpoint}. Is Ollama running? ({ex.Message})");
+    return 2;
+}
+catch (Exception ex) when (ex is UnreadablePdfException or IOException)
+{
+    Console.Error.WriteLine(ex.Message); // a scan, not a PDF, or no such file
     return 2;
 }
 

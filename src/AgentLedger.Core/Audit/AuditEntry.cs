@@ -6,7 +6,9 @@ public enum AuditAction
     PolicyDecided,   // the policy engine answered
     HumanApproved,   // a person said yes
     HumanRejected,   // a person said no
-    PaymentPosted    // money moved in the ledger
+    PaymentPosted,   // money moved in the ledger
+    InvoiceExtracted, // the AI read a document, and the code accepted the result
+    ExtractionFailed  // the AI read a document, and a person has to look at it
 }
 
 /// <summary>
