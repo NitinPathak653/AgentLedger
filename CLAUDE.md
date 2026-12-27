@@ -34,6 +34,12 @@ An agent may read, compare and propose payments; only deterministic C# rules
   use goes to a person. A payment plan is advice and changes nothing.
 - Fields of a structured answer are numbered (`step1_...`): Ollama sorts them by name, and the
   quote must come before the answer.
+  - `AgentLedger.McpServer` is the only door for agents. It references no other project and has no
+  database access: tools only call our API through `LedgerApi`.
+- No tool approves or executes a payment. A new tool needs a change in `McpServerTests`.
+- What a model must not decide is not a tool parameter: amount, bank account, agent id, idempotency key.
+- Tool descriptions are part of the behaviour. Say what a tool returns, when to use it and what comes first.
+  Errors that a model can fix are `McpException`; everything else stays in the log.
 
 ## Commands
 
@@ -46,3 +52,6 @@ An agent may read, compare and propose payments; only deterministic C# rules
 - Sample contracts: `dotnet run --project tools/AgentLedger.SampleContracts`, then
   `dotnet run --project tools/AgentLedger.Playground -- chunks data/contracts/acme-office-supplies.md`
 - Ask a contract: `dotnet run --project tools/AgentLedger.Playground -- ask-contract data/contracts/acme-office-supplies.md "When do we pay?"`
+- Run the MCP server (the API must run too): `dotnet run --project src/AgentLedger.McpServer`
+- Try the tools: `dotnet run --project tools/AgentLedger.Playground -- tools`, `... -- call search_invoices vendor=acme`,
+  `... -- pick "Which invoices did not match?"`

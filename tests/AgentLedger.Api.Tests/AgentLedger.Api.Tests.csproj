@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\AgentLedger.Api\AgentLedger.Api.csproj" />
+    <ProjectReference Include="..\..\src\AgentLedger.McpServer\AgentLedger.McpServer.csproj" />
   </ItemGroup>
 
   <ItemGroup>

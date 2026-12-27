@@ -63,6 +63,7 @@ app.MapGet("/health", () => Results.Ok(new { status = "ok", service = "AgentLedg
 app.MapVendorEndpoints();
 app.MapPurchaseOrderEndpoints();
 app.MapInvoiceEndpoints();
+app.MapInvoiceSearchEndpoints();
 app.MapContractEndpoints();
 app.MapContractAnswerEndpoints();
 app.MapLedgerEndpoints();

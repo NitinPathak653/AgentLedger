@@ -31,6 +31,9 @@ try
         case "sum": await experiments.SumAsync(); break;
         case "chat": await experiments.ChatAsync(); break;
         case "ask": await experiments.AskAsync(text); break;
+        case "tools": await McpExperiments.ListAsync(); break;
+        case "call": await McpExperiments.CallAsync(args.ElementAtOrDefault(1) ?? "", args.Skip(2)); break;
+        case "pick": await new McpExperiments(chat).PickAsync(text); break;
         case "ask-contract": await contracts.AskAsync(args.ElementAtOrDefault(1) ?? "", string.Join(' ', args.Skip(2))); break;
         case "terms": await contracts.TermsAsync(text); break;
         case "read": Console.WriteLine(PdfTextReader.Read(File.ReadAllBytes(text))); break;

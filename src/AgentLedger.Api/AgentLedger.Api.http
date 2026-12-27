@@ -160,3 +160,36 @@ POST {{baseUrl}}/dev/purchase-orders/PO-1023/receive-rest
 
 ### The ledger still balances
 GET {{baseUrl}}/ledger/trial-balance
+
+### ---------- Step 12 ----------
+### What can you do?
+POST http://localhost:5100/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{ "jsonrpc": "2.0", "id": 1, "method": "tools/list" }
+
+### Call a tool, the way a modern client does it
+POST http://localhost:5100/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/call
+Mcp-Name: search_invoices
+
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "tools/call",
+  "params": {
+    "name": "search_invoices",
+    "arguments": { "vendor": "acme" },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientCapabilities": {}
+    }
+  }
+}
+
+### The new search in our own API
+GET {{baseUrl}}/invoices?status=Mismatched
