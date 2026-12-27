@@ -28,6 +28,12 @@ An agent may read, compare and propose payments; only deterministic C# rules
   `TextEmbedder`, which adds the right prefix. If the way of cutting changes, change `Recipe`.
 - Every search in contract chunks filters by `VendorId`. The caller names the vendor;
   never take it from the document or from a model.
+  - Contract answers are grounded: `ContractAssistant` and `PaymentTermsReader` accept nothing without
+  a quote that `Grounding` finds in the clause. Our code names the source, never the model.
+- `PaymentPlanner` in Core calculates dates and discounts. A clause with a number that we did not
+  use goes to a person. A payment plan is advice and changes nothing.
+- Fields of a structured answer are numbered (`step1_...`): Ollama sorts them by name, and the
+  quote must come before the answer.
 
 ## Commands
 
@@ -39,3 +45,4 @@ An agent may read, compare and propose payments; only deterministic C# rules
   `dotnet run --project tools/AgentLedger.Playground -- extract data/invoices/01-acme.pdf`
 - Sample contracts: `dotnet run --project tools/AgentLedger.SampleContracts`, then
   `dotnet run --project tools/AgentLedger.Playground -- chunks data/contracts/acme-office-supplies.md`
+- Ask a contract: `dotnet run --project tools/AgentLedger.Playground -- ask-contract data/contracts/acme-office-supplies.md "When do we pay?"`

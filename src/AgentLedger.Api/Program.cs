@@ -39,6 +39,10 @@ builder.Services.AddScoped<InvoiceMatchService>();
 builder.Services.AddSingleton(services => ChatClientFactory.CreateEmbeddingGenerator(services.GetRequiredService<AiSettings>()));
 builder.Services.AddScoped<TextEmbedder>();
 builder.Services.AddScoped<ContractIngestionService>();
+builder.Services.AddScoped<ContractSearch>();
+builder.Services.AddScoped<ContractAssistant>();
+builder.Services.AddScoped<PaymentTermsReader>();
+builder.Services.AddScoped<PaymentPlanService>();
 
 var app = builder.Build();
 
@@ -60,6 +64,7 @@ app.MapVendorEndpoints();
 app.MapPurchaseOrderEndpoints();
 app.MapInvoiceEndpoints();
 app.MapContractEndpoints();
+app.MapContractAnswerEndpoints();
 app.MapLedgerEndpoints();
 app.MapPolicyEndpoints();
 app.MapPaymentProposalEndpoints();

@@ -12,7 +12,8 @@ public enum AuditAction
     InvoiceMatched,    // it agrees with the purchase order and the goods receipts
     InvoiceMismatched, // it does not, and the details say why
     MismatchExplained,  // a text for people about a mismatch; it decides nothing
-    ContractIngested   // a contract was cut into chunks and stored for searching
+    ContractIngested,   // a contract was cut into chunks and stored for searching
+    PaymentPlanned     // the contract said when to pay, or a person has to read it
 }
 
 /// <summary>

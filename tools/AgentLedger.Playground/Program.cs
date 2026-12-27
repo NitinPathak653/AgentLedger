@@ -8,7 +8,7 @@ using AgentLedger.AI.Contracts;
 var settings = AiSettings.FromEnvironment();
 using var chat = ChatClientFactory.Create(settings);
 var experiments = new Experiments(chat);
-var contracts = new ContractExperiments(new TextEmbedder(ChatClientFactory.CreateEmbeddingGenerator(settings)));
+var contracts = new ContractExperiments(new TextEmbedder(ChatClientFactory.CreateEmbeddingGenerator(settings)), chat);
 
 var name = args.FirstOrDefault() ?? "help";
 var text = string.Join(' ', args.Skip(1)); // everything after the experiment's name
@@ -31,6 +31,8 @@ try
         case "sum": await experiments.SumAsync(); break;
         case "chat": await experiments.ChatAsync(); break;
         case "ask": await experiments.AskAsync(text); break;
+        case "ask-contract": await contracts.AskAsync(args.ElementAtOrDefault(1) ?? "", string.Join(' ', args.Skip(2))); break;
+        case "terms": await contracts.TermsAsync(text); break;
         case "read": Console.WriteLine(PdfTextReader.Read(File.ReadAllBytes(text))); break;
         case "similar": await contracts.SimilarAsync(); break;
         case "chunks": ContractExperiments.Chunks(text); break;
