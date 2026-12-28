@@ -2,6 +2,7 @@ using System.Text.Json;
 using AgentLedger.Api.Data;
 using AgentLedger.Core.Audit;
 using AgentLedger.Core.Invoices;
+using AgentLedger.Api.Security;
 using Microsoft.EntityFrameworkCore;
 
 namespace AgentLedger.Api.Invoices;
@@ -13,10 +14,11 @@ public static class InvoiceSearchEndpoints
 
     public static void MapInvoiceSearchEndpoints(this WebApplication app)
     {
-        app.MapGet("/invoices", SearchAsync).WithTags("Invoices").Produces<InvoiceListDto>();
+        app.MapGet("/invoices", SearchAsync).WithTags("Invoices").Produces<InvoiceListDto>().ForTools();
         app.MapGet("/invoices/{id:guid}/details", DetailsAsync).WithTags("Invoices")
-            .Produces<InvoiceDetailsDto>()
-            .ProducesProblem(StatusCodes.Status404NotFound);
+        .ForTools()   
+        .Produces<InvoiceDetailsDto>()
+        .ProducesProblem(StatusCodes.Status404NotFound);
     }
 
     private static async Task<InvoiceListDto> SearchAsync(string? vendor, string? invoiceNumber, InvoiceStatus? status,

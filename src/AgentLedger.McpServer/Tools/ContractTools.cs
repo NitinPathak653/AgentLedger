@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
 
@@ -8,6 +9,7 @@ public sealed record ContractAnswer(string Outcome, string? Answer, string? Quot
 [McpServerToolType]
 public class ContractTools(LedgerApi api)
 {
+    [Authorize(Scopes.Read)]
     [McpServerTool(Name = "search_vendor_contract", Title = "Ask a vendor's contract", ReadOnly = true, OpenWorld = false)]
     [Description("Answers one question from the signed contract with a vendor, for example about payment terms, late fees, prices or how to cancel. " +
                  "Returns the answer with the exact sentence and its source; always show both. NotFound means that the contract does not say it: " +

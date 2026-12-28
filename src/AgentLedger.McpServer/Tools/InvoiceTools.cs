@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using System.ComponentModel;
 using System.Globalization;
 using Microsoft.AspNetCore.WebUtilities;
@@ -24,6 +25,7 @@ public class InvoiceTools(LedgerApi api)
 {
     private const string FindTheId = "Call search_invoices to get the invoiceId. An invoice number such as INV-2214 is not an invoiceId.";
 
+    [Authorize(Scopes.Read)]
     [McpServerTool(Name = "search_invoices", Title = "Search invoices", ReadOnly = true, OpenWorld = false)]
     [Description("Finds invoices and returns a short list, newest first, with the invoiceId that the other tools need. " +
                  "Use it to list invoices or to find one by its number or vendor. All filters are optional; leave out what the user did not mention.")]
@@ -52,6 +54,7 @@ public class InvoiceTools(LedgerApi api)
             found.Invoices.Select(i => new FoundInvoice(i.Id, i.InvoiceNumber, i.VendorName, i.InvoiceDate, Text.Money(i.Total, i.Currency), i.Status)).ToList(), note);
     }
 
+    [Authorize(Scopes.Read)]
     [McpServerTool(Name = "get_invoice", Title = "Get one invoice", ReadOnly = true, OpenWorld = false)]
     [Description("Returns one invoice with all its lines and the result of its last 3-way match. " +
                  "Use it to explain an invoice or why it did not match. It does not run a new match.")]
@@ -63,6 +66,7 @@ public class InvoiceTools(LedgerApi api)
         return new InvoiceDetails(i.Id, i.InvoiceNumber, i.VendorName, i.PoNumber, i.InvoiceDate, Text.Money(i.Total, i.Currency), i.Status, i.Lines, i.LastMatch);
     }
 
+    [Authorize(Scopes.Match)]
     [McpServerTool(Name = "run_three_way_match", Title = "Run the 3-way match", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("Compares an invoice with its purchase order and the goods that arrived, and stores the result. " +
                  "An invoice must be Matched before its payment can be proposed. Use it for an invoice that is Received, " +
@@ -75,6 +79,7 @@ public class InvoiceTools(LedgerApi api)
         return new MatchAnswer(m.InvoiceNumber, m.Status, m.Findings.Select(f => f.Message).ToList(), m.AcceptedDifferences);
     }
 
+    [Authorize(Scopes.Read)]
     [McpServerTool(Name = "get_payment_plan", Title = "Get the payment plan", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("Says on which day to pay an invoice, how much, and how much an early-payment discount saves. " +
                  "The dates and amounts are calculated from the vendor's contract, so never calculate them yourself. " +

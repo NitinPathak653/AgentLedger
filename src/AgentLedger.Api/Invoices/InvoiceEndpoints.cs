@@ -5,6 +5,10 @@ using AgentLedger.AI.Matching;
 using AgentLedger.Api.Audit;
 using AgentLedger.Core.Matching;
 using Microsoft.EntityFrameworkCore;
+using AgentLedger.Api.Security;
+using System.Security.Claims;
+using AgentLedger.Api.Payments;
+using Microsoft.AspNetCore.Mvc;
 
 namespace AgentLedger.Api.Invoices;
 
@@ -27,8 +31,9 @@ public static class InvoiceEndpoints
         invoices.MapGet("/{id:guid}", async (Guid id, AgentLedgerDbContext db, CancellationToken ct) =>
             await db.Invoices.SingleOrDefaultAsync(i => i.Id == id, ct) is { } invoice
                 ? Results.Ok(InvoiceDto.From(invoice))
-                : Results.NotFound());
+                : Results.NotFound()).ForTools();
         invoices.MapPost("/{id:guid}/match", MatchAsync)
+            .ForTools()
             .Produces<InvoiceMatchDto>()
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict);
@@ -42,12 +47,16 @@ public static class InvoiceEndpoints
     }
 
     /// <summary>200 for both answers: "it does not match" is a result of the check, not an error.</summary>
-    private static async Task<IResult> MatchAsync(Guid id, InvoiceMatchService service, CancellationToken ct)
+    private static async Task<IResult> MatchAsync(Guid id, ClaimsPrincipal caller,
+    [FromHeader(Name = RequestHeaders.RequestedBy)] string? requestedBy, InvoiceMatchService service, CancellationToken ct)
     {
+        var (requester, refusal) = Access.RequesterOf(caller, requestedBy);
+        if (refusal is not null) return Results.Problem(refusal, statusCode: StatusCodes.Status403Forbidden);
+
         (Invoice Invoice, MatchResult Result)? match;
         try
         {
-            match = await service.MatchAsync(id, ct);
+            match = await service.MatchAsync(id, requester ?? caller.Identity!.Name!, ct);
         }
         catch (InvalidOperationException ex) // the state machine said no: already matched, or paid
         {

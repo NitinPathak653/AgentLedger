@@ -40,6 +40,13 @@ An agent may read, compare and propose payments; only deterministic C# rules
 - What a model must not decide is not a tool parameter: amount, bank account, agent id, idempotency key.
 - Tool descriptions are part of the behaviour. Say what a tool returns, when to use it and what comes first.
   Errors that a model can fix are `McpException`; everything else stays in the log.
+  - `AgentLedger.McpServer` is the only door for agents. It has no database access and references only
+  `AgentLedger.ApiKeys`: tools only call our API through `LedgerApi`.
+- Both servers know callers by API key. `appsettings.Development.json` holds names, hashes and scopes.
+  Never write a key itself into a file that git tracks, and never read `.env` or user-secrets.
+- In the API, an endpoint is for people only, unless it is marked `ForTools()`. In the MCP server,
+  every tool has `[Authorize(Scopes...)]`. A change to either needs a change in `AccessTests`.
+- Names in the audit log come from the key of the caller, never from the body of a request or a tool parameter.
 
 ## Commands
 
@@ -55,3 +62,4 @@ An agent may read, compare and propose payments; only deterministic C# rules
 - Run the MCP server (the API must run too): `dotnet run --project src/AgentLedger.McpServer`
 - Try the tools: `dotnet run --project tools/AgentLedger.Playground -- tools`, `... -- call search_invoices vendor=acme`,
   `... -- pick "Which invoices did not match?"`
+  - Make an API key: `dotnet run --project tools/AgentLedger.Playground -- new-key agent:my-agent invoices:read`

@@ -10,6 +10,8 @@ using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 using AgentLedger.Core.Common;
 using AgentLedger.Core.Invoices;
+using System.Net.Http.Headers;
+using AgentLedger.ApiKeys;
 
 namespace AgentLedger.Api.Tests;
 
@@ -27,6 +29,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseEnvironment("Development"); // we need the /dev endpoint that records invoices
         builder.UseSetting("ConnectionStrings:AgentLedger", TestDatabase);
         builder.UseSetting("Logging:LogLevel:Microsoft.EntityFrameworkCore.Database.Command", "Warning");
+        builder.ConfigureServices(services => services.UseOnlyTheseKeys(
+            new ApiKeyEntry { Name = "human:tester", Hash = ApiKey.Hash(PersonKey), Scopes = ["person"] },
+            new ApiKeyEntry { Name = "service:mcp-server", Hash = ApiKey.Hash(McpServerKey), Scopes = ["tools"] }));
         builder.ConfigureServices(services => services.AddTransient<IChatClient>(_ => Model)); // replaces the real model
         builder.ConfigureServices(services => services.AddTransient<IEmbeddingGenerator<string, Embedding<float>>>(_ => Embeddings));
     }
@@ -36,6 +41,24 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     /// <summary>The fake embedding model. It counts the texts it was sent.</summary>
     public FakeEmbeddingGenerator Embeddings { get; set; } = new();
+
+    // New keys for every test run. The tests never use the ones on your computer.
+    public static readonly string PersonKey = ApiKey.Create();
+    public static readonly string McpServerKey = ApiKey.Create();
+
+    /// <summary>CreateClient() is a person. This one is the MCP server, or anybody else with this key.</summary>
+    public HttpClient CreateClientWithKey(string? key)
+    {
+        var client = CreateClient();
+        client.DefaultRequestHeaders.Authorization = key is null ? null : new AuthenticationHeaderValue("Bearer", key);
+        return client;
+    }
+
+    protected override void ConfigureClient(HttpClient client)
+    {
+        base.ConfigureClient(client);
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", PersonKey);
+    }
 
     public async Task InitializeAsync()
     {
@@ -93,10 +116,21 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         };
         request.Headers.Add("X-Requested-By", requester);
         if (key is not null) request.Headers.Add("Idempotency-Key", key);
-        return CreateClient().SendAsync(request);
+            return CreateClientWithKey(McpServerKey).SendAsync(request); // an agent asks through the MCP server
     }
 }
 
 /// <summary>All test classes in this collection share one ApiFactory and run one after the other.</summary>
 [CollectionDefinition("api")]
 public class ApiCollection : ICollectionFixture<ApiFactory>;
+
+public static class TestKeys
+{
+    /// <summary>Forgets the keys from the settings files of the server and takes these.</summary>
+    public static IServiceCollection UseOnlyTheseKeys(this IServiceCollection services, params ApiKeyEntry[] entries) =>
+        services.PostConfigure<List<ApiKeyEntry>>(keys =>
+        {
+            keys.Clear();
+            keys.AddRange(entries);
+        });
+}

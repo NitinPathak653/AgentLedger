@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using System.ComponentModel;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -13,6 +14,7 @@ public sealed record ProposalState(Guid ProposalId, string Status, string Invoic
 [McpServerToolType]
 public class PaymentTools(LedgerApi api, TimeProvider clock)
 {
+    [Authorize(Scopes.Propose)]
     [McpServerTool(Name = "propose_payment", Title = "Propose a payment", ReadOnly = false, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("Asks for the payment of one matched invoice. You cannot decide the payment: fixed rules answer at once with " +
                  "AutoApproved, NeedsHuman (a person decides later) or Rejected, and with the reason. The amount and the bank account come from " +
@@ -33,6 +35,7 @@ public class PaymentTools(LedgerApi api, TimeProvider clock)
         return new ProposalAnswer(p.ProposalId, p.Status, p.Reason, p.Amount);
     }
 
+    [Authorize(Scopes.Read)]
     [McpServerTool(Name = "get_proposal_status", Title = "Get the status of a proposal", ReadOnly = true, OpenWorld = false)]
     [Description("Says what happened to a payment proposal: AutoApproved or Approved (paid), NeedsHuman (still waiting for a person) or Rejected, with the reason. " +
                  "Use it when the user asks about an earlier proposal.")]

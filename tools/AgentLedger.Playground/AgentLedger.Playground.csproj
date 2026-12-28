@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\AgentLedger.AI\AgentLedger.AI.csproj" />
+    <ProjectReference Include="..\..\src\AgentLedger.ApiKeys\AgentLedger.ApiKeys.csproj" />
   </ItemGroup>
 
   <ItemGroup>

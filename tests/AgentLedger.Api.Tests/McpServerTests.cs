@@ -10,22 +10,38 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using AgentLedger.ApiKeys;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 
 namespace AgentLedger.Api.Tests;
 
 /// <summary>Runs the real MCP server in memory. Its HTTP calls go to the API that ApiFactory runs, or to a fake.</summary>
-public sealed class McpFactory(Func<HttpMessageHandler> api, string agentId = "agent:ap-agent-1") : WebApplicationFactory<PaymentTools>
+public sealed class McpFactory(Func<HttpMessageHandler> api, string? apiKey = null) : WebApplicationFactory<PaymentTools>
 {
+    public static readonly string AgentKey = ApiKey.Create();   // may do everything
+    public static readonly string ReaderKey = ApiKey.Create();  // may only read
+    public static readonly string NothingKey = ApiKey.Create(); // known, but may do nothing
+    public static readonly string NoLimitsKey = ApiKey.Create(); // may do everything, but has no limits in the database
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseSetting("LedgerApi:AgentId", agentId);
-        builder.ConfigureServices(services => services.AddHttpClient<LedgerApi>().ConfigurePrimaryHttpMessageHandler(api));
+        builder.UseSetting("LedgerApi:ApiKey", apiKey ?? ApiFactory.McpServerKey);
+        builder.ConfigureServices(services => services
+            .UseOnlyTheseKeys(
+                new ApiKeyEntry { Name = "agent:ap-agent-1", Hash = ApiKey.Hash(AgentKey), Scopes = [.. Scopes.All] },
+                new ApiKeyEntry { Name = "agent:reader", Hash = ApiKey.Hash(ReaderKey), Scopes = [Scopes.Read] },
+                new ApiKeyEntry { Name = "agent:nothing", Hash = ApiKey.Hash(NothingKey) },
+                new ApiKeyEntry { Name = "agent:nobody-knows-me", Hash = ApiKey.Hash(NoLimitsKey), Scopes = [.. Scopes.All] })
+            .AddHttpClient<LedgerApi>().ConfigurePrimaryHttpMessageHandler(api));
     }
 
-    public Task<McpClient> ConnectAsync() => McpClient.CreateAsync(
-        new HttpClientTransport(new HttpClientTransportOptions { Endpoint = new Uri("http://localhost/mcp") }, CreateClient()));
+    public Task<McpClient> ConnectAsync(string? key = null) => McpClient.CreateAsync(
+        new HttpClientTransport(new HttpClientTransportOptions
+        {
+            Endpoint = new Uri("http://localhost/mcp"),
+            AdditionalHeaders = new Dictionary<string, string> { ["Authorization"] = $"Bearer {key ?? AgentKey}" },
+        }, CreateClient()));
 }
 
 // The whole way: MCP client, protocol, tool, HTTP, API, policy engine, Postgres.
@@ -191,8 +207,7 @@ public class McpServerTests(ApiFactory api) : IAsyncLifetime
     public async Task An_agent_without_limits_cannot_pay()
     {
         var invoiceId = await api.RecordInvoiceAsync("PO-1001");
-        await using var server = new McpFactory(() => api.Server.CreateHandler(), agentId: "agent:nobody-knows-me");
-        await using var mcp = await server.ConnectAsync();
+        await using var mcp = await _server.ConnectAsync(McpFactory.NoLimitsKey);
 
         var result = await SendAsync(mcp, "propose_payment", new { invoiceId, justification = "Trust me." });
 

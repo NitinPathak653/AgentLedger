@@ -59,8 +59,8 @@ public static class AuditTrail
             bankAccount = proposal.BankAccount,
         });
 
-        /// <summary>The 3-way match gave its answer. The details keep every finding and every difference we let pass.</summary>
-    public static AuditEntry Matched(Invoice invoice, MatchResult result, DateTimeOffset now) =>
+    /// <summary>The 3-way match gave its answer. The details keep every finding and every difference we let pass.</summary>
+    public static AuditEntry Matched(Invoice invoice, MatchResult result, string requestedBy, DateTimeOffset now) =>
         new(now, MatcherActor, result.IsMatch ? AuditAction.InvoiceMatched : AuditAction.InvoiceMismatched,
             nameof(Invoice), invoice.Id,
             result.IsMatch
@@ -68,6 +68,7 @@ public static class AuditTrail
                 : $"{result.Findings.Count} problem(s): {string.Join(", ", result.Findings.Select(f => f.Problem).Distinct())}",
             JsonSerializer.Serialize(new
             {
+                requestedBy,
                 findings = result.Findings.Select(f => new { problem = f.Problem.ToString(), itemCode = f.ItemCode, message = f.Message }),
                 acceptedDifferences = result.AcceptedDifferences,
             }));

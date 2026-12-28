@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/AgentLedger.AI/AgentLedger.AI.csproj" />
     <Project Path="src/AgentLedger.Api/AgentLedger.Api.csproj" />
+    <Project Path="src/AgentLedger.ApiKeys/AgentLedger.ApiKeys.csproj" />
     <Project Path="src/AgentLedger.Core/AgentLedger.Core.csproj" />
     <Project Path="src/AgentLedger.McpServer/AgentLedger.McpServer.csproj" />
   </Folder>

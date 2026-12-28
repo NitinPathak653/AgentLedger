@@ -13,9 +13,11 @@ using AgentLedger.Api.Invoices;
 using AgentLedger.AI.Matching;
 using AgentLedger.AI.Contracts;
 using AgentLedger.Api.Contracts;
+using AgentLedger.Api.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.AddAccessRules(); // who may call which endpoint
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails(); // every error has the same JSON shape
 builder.Services.AddValidation();     // checks [Required], [StringLength], ... before the endpoint runs
@@ -52,13 +54,15 @@ app.UseExceptionHandler(new ExceptionHandlerOptions
     StatusCodeSelector = ex => ex is BadHttpRequestException bad ? bad.StatusCode : StatusCodes.Status500InternalServerError,
 });
 app.UseStatusCodePages();
+app.UseAuthentication(); // who is it?
+app.UseAuthorization();  // may they do this?
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.MapOpenApi().AllowAnonymous();;
 }
 
-app.MapGet("/health", () => Results.Ok(new { status = "ok", service = "AgentLedger.Api" })).WithTags("Health");
+app.MapGet("/health", () => Results.Ok(new { status = "ok", service = "AgentLedger.Api" })).WithTags("Health").AllowAnonymous();
 
 app.MapVendorEndpoints();
 app.MapPurchaseOrderEndpoints();

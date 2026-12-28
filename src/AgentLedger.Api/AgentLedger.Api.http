@@ -193,3 +193,38 @@ Mcp-Name: search_invoices
 
 ### The new search in our own API
 GET {{baseUrl}}/invoices?status=Mismatched
+
+### Without a key: expect 401
+GET {{baseUrl}}/invoices
+
+### With my key: expect 200
+GET {{baseUrl}}/invoices
+Authorization: Bearer {{$dotenv AGENTLEDGER_HUMAN_KEY}}
+
+### A small Fastlane invoice: 133.50 EUR
+POST {{baseUrl}}/dev/invoices/from-po/PO-1016
+Authorization: Bearer {{$dotenv AGENTLEDGER_HUMAN_KEY}}
+
+### What waits for me?
+GET {{baseUrl}}/payment-proposals?status=NeedsHuman
+Authorization: Bearer {{$dotenv AGENTLEDGER_HUMAN_KEY}}
+
+### Approve one (paste the id of the proposal)
+POST {{baseUrl}}/dev/proposals/paste-the-id-here/approve
+Authorization: Bearer {{$dotenv AGENTLEDGER_HUMAN_KEY}}
+
+### Its whole story
+GET {{baseUrl}}/payment-proposals/paste-the-id-here/audit
+Authorization: Bearer {{$dotenv AGENTLEDGER_HUMAN_KEY}}
+
+### I pretend to be an agent: expect 403
+POST {{baseUrl}}/payment-proposals
+Authorization: Bearer {{$dotenv AGENTLEDGER_HUMAN_KEY}}
+Content-Type: application/json
+X-Requested-By: agent:ap-agent-1
+Idempotency-Key: step13-pretend-1
+
+{
+  "invoiceId": "00000000-0000-0000-0000-000000000001",
+  "justification": "Trust me, I am the agent"
+}

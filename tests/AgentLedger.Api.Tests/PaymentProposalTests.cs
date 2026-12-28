@@ -81,7 +81,7 @@ public class PaymentProposalTests(ApiFactory api)
         request.Headers.Add("X-Requested-By", "agent:ap-agent-1");
         request.Headers.Add("Idempotency-Key", NewKey());
 
-        var response = await api.CreateClient().SendAsync(request);
+        var response = await api.CreateClientWithKey(ApiFactory.McpServerKey).SendAsync(request);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }

@@ -2,6 +2,7 @@ using AgentLedger.Api.Data;
 using AgentLedger.Core.Invoices;
 using AgentLedger.Api.Invoices;
 using AgentLedger.Core.Ledger;
+using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -46,7 +47,7 @@ public static class LedgerEndpoints
 
         // DEV ONLY. Pretends an invoice arrived that copies its purchase order. The match is real.
         app.MapPost("/dev/invoices/from-po/{poNumber}", async (string poNumber, string? invoiceNumber,
-            AgentLedgerDbContext db, InvoiceMatchService matcher, TimeProvider clock, CancellationToken ct) =>
+            AgentLedgerDbContext db, InvoiceMatchService matcher, ClaimsPrincipal caller, TimeProvider clock, CancellationToken ct) =>
         {
             var po = await db.PurchaseOrders.SingleOrDefaultAsync(p => p.PoNumber == poNumber, ct);
             if (po is null) return Results.NotFound();
@@ -66,7 +67,7 @@ public static class LedgerEndpoints
                 return Results.Conflict(new { error = $"An invoice for {poNumber} already exists." });
             }
 
-            var (_, result) = (await matcher.MatchAsync(invoice.Id, ct))!.Value;
+            var (_, result) = (await matcher.MatchAsync(invoice.Id, caller.Identity!.Name!, ct))!.Value;
             return Results.Ok(new { invoiceId = invoice.Id, invoice.InvoiceNumber, status = invoice.Status.ToString(), findings = result.Findings.Select(f => f.Message) });
         });
     }

@@ -5,18 +5,18 @@ using ModelContextProtocol;
 
 namespace AgentLedger.McpServer;
 
-/// <summary>Where the API is, and who this server is when it asks for a payment.</summary>
+/// <summary>Where the API is, and the key that this server shows there. The key comes from user-secrets, not from a file in git.</summary>
 public sealed record LedgerApiSettings
 {
     public required string BaseUrl { get; init; }
-    public required string AgentId { get; init; }
+    public string? ApiKey { get; init; }
 }
 
 /// <summary>
 /// The only way from a tool to AgentLedger: ordinary HTTP calls to our own API. This project has no
 /// connection string and no reference to Core, so a tool cannot go around the rules.
 /// </summary>
-public class LedgerApi(HttpClient http, LedgerApiSettings settings, ILogger<LedgerApi> logger)
+public class LedgerApi(HttpClient http, IHttpContextAccessor context, ILogger<LedgerApi> logger)
 {
     public Task<T> GetAsync<T>(string path, CancellationToken ct) =>
         SendAsync<T>(new HttpRequestMessage(HttpMethod.Get, path), ct);
@@ -28,13 +28,14 @@ public class LedgerApi(HttpClient http, LedgerApiSettings settings, ILogger<Ledg
     public Task<T> ProposeAsync<T>(object body, string idempotencyKey, CancellationToken ct)
     {
         var request = new HttpRequestMessage(HttpMethod.Post, "payment-proposals") { Content = JsonContent.Create(body) };
-        request.Headers.Add("X-Requested-By", settings.AgentId);
         request.Headers.Add("Idempotency-Key", idempotencyKey);
         return SendAsync<T>(request, ct);
     }
 
     private async Task<T> SendAsync<T>(HttpRequestMessage request, CancellationToken ct)
     {
+        // The name comes from the agent's API key. No tool has a parameter for it, so the model cannot choose who it is.
+        request.Headers.Add("X-Requested-By", context.HttpContext!.User.Identity!.Name);
         HttpResponseMessage response;
         try
         {
@@ -50,6 +51,12 @@ public class LedgerApi(HttpClient http, LedgerApiSettings settings, ILogger<Ledg
         {
             if (response.IsSuccessStatusCode)
                 return await ReadAsync<T>(response, ct);
+
+            if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden) // OUR key is wrong, not the agent's
+            {
+                logger.LogError("The API refused our own key: {Method} {Path} gave {Status}", request.Method, request.RequestUri, (int)response.StatusCode);
+                throw new McpException("AgentLedger is not set up correctly. Do not try again; tell the user.");
+            }
 
             // Below 500, and 503, the API explains the problem in words that were written for the caller.
             var forTheCaller = (int)response.StatusCode < 500 || response.StatusCode == HttpStatusCode.ServiceUnavailable;

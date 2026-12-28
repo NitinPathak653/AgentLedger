@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using AgentLedger.AI.Contracts;
 using AgentLedger.Api.Data;
 using Microsoft.EntityFrameworkCore;
+using AgentLedger.Api.Security;
 
 namespace AgentLedger.Api.Contracts;
 
@@ -11,12 +12,14 @@ public static class ContractAnswerEndpoints
     public static void MapContractAnswerEndpoints(this WebApplication app)
     {
         app.MapPost("/contracts/ask", AskAsync).WithTags("Contracts")
+            .ForTools()
             .Produces<AnswerDto>()
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 
         app.MapPost("/invoices/{id:guid}/payment-plan", PlanAsync).WithTags("Invoices")
+            .ForTools()
             .Produces<PaymentPlanDto>()
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable);

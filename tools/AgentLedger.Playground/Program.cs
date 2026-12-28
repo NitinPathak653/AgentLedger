@@ -31,6 +31,7 @@ try
         case "sum": await experiments.SumAsync(); break;
         case "chat": await experiments.ChatAsync(); break;
         case "ask": await experiments.AskAsync(text); break;
+        case "new-key": NewKey.Print(args.ElementAtOrDefault(1) ?? "agent:unknown", args.Skip(2)); break;
         case "tools": await McpExperiments.ListAsync(); break;
         case "call": await McpExperiments.CallAsync(args.ElementAtOrDefault(1) ?? "", args.Skip(2)); break;
         case "pick": await new McpExperiments(chat).PickAsync(text); break;

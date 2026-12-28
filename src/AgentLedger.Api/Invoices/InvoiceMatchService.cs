@@ -20,7 +20,7 @@ public class InvoiceMatchService(AgentLedgerDbContext db, LedgerService ledger, 
     /// Returns null if there is no such invoice.
     /// </summary>
     /// <exception cref="InvalidOperationException">The invoice is already matched or paid.</exception>
-    public async Task<(Invoice Invoice, MatchResult Result)?> MatchAsync(Guid invoiceId, CancellationToken ct)
+    public async Task<(Invoice Invoice, MatchResult Result)?> MatchAsync(Guid invoiceId, string requestedBy, CancellationToken ct)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
 
@@ -38,7 +38,7 @@ public class InvoiceMatchService(AgentLedgerDbContext db, LedgerService ledger, 
 
         if (result.IsMatch) invoice.MarkMatched(); // both throw if it is already matched or paid
         else invoice.MarkMismatched();
-        db.AuditLog.Add(AuditTrail.Matched(invoice, result, clock.GetUtcNow()));
+        db.AuditLog.Add(AuditTrail.Matched(invoice, result, requestedBy, clock.GetUtcNow()));
 
         if (result.IsMatch) await ledger.RecordInvoiceAsync(invoice, ct); // saves, inside our open transaction
         await db.SaveChangesAsync(ct);

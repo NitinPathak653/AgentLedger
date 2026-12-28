@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using Microsoft.Extensions.AI;
@@ -11,12 +12,21 @@ namespace AgentLedger.Playground;
 public class McpExperiments(IChatClient chat)
 {
     private static readonly Uri Server = new(Environment.GetEnvironmentVariable("AGENTLEDGER_MCP") ?? "http://localhost:5100/mcp");
-
+    private static readonly string? Key = Environment.GetEnvironmentVariable("AGENTLEDGER_KEY");
+    
     private static async Task<McpClient> ConnectAsync()
     {
         try
         {
-            return await McpClient.CreateAsync(new HttpClientTransport(new HttpClientTransportOptions { Endpoint = Server }));
+            return await McpClient.CreateAsync(new HttpClientTransport(new HttpClientTransportOptions
+            {
+                Endpoint = Server,
+                AdditionalHeaders = new Dictionary<string, string> { ["Authorization"] = $"Bearer {Key}" },
+            }));
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            throw new IOException("The MCP server does not know this key. Is AGENTLEDGER_KEY set in this terminal?", ex);
         }
         catch (HttpRequestException ex) // otherwise Program.cs would blame Ollama
         {
