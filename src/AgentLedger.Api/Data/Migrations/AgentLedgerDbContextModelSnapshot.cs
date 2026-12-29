@@ -192,6 +192,13 @@ namespace AgentLedger.Api.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<decimal>("Discount")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("numeric(19,4)");
+
+                    b.Property<DateOnly?>("DiscountUntil")
+                        .HasColumnType("date");
+
                     b.Property<DateOnly>("InvoiceDate")
                         .HasColumnType("date");
 

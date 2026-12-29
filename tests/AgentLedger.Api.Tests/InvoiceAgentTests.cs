@@ -150,7 +150,7 @@ public class InvoiceAgentTests(ApiFactory api)
 
         var result = await new InvoiceAgent(model, Tools, new FixedClock(Today)).ProcessAsync("INV-1");
 
-        Assert.Equal((Outcome.Unfinished, 4), (result.Outcome, model.Calls)); // the match, its report, and two more reports
+        Assert.Equal((Outcome.Unfinished, 5), (result.Outcome, model.Calls)); // the match, its report, and two more reports
     }
 
     [Fact]

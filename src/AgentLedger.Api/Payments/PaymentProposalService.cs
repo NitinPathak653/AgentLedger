@@ -47,8 +47,9 @@ public class PaymentProposalService(AgentLedgerDbContext db, PaymentPolicyServic
 
         // 3. Build the proposal. The amount and the bank account are ours, never the requester's.
         var now = clock.GetUtcNow();
-        var proposal = new PaymentProposal(invoice.Id, vendor.Id, invoice.Total, vendor.ApprovedBankAccount,
-            DateOnly.FromDateTime(now.UtcDateTime), requestedBy, request.Justification, createdAt: now);
+        var today = DateOnly.FromDateTime(now.UtcDateTime);
+        var proposal = new PaymentProposal(invoice.Id, vendor.Id, invoice.AmountDueOn(today), vendor.ApprovedBankAccount,
+            today, requestedBy, request.Justification, createdAt: now);
         db.PaymentProposals.Add(proposal);
         db.AuditLog.Add(AuditTrail.Proposed(proposal, idempotencyKey));
 

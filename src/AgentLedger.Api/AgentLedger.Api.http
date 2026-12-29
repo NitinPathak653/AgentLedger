@@ -264,3 +264,19 @@ Authorization: Bearer {{$dotenv AGENTLEDGER_HUMAN_KEY}}
 ### What did the agent do?
 GET {{baseUrl}}/audit-log?actor=agent:ap-agent-1
 Authorization: Bearer {{$dotenv AGENTLEDGER_HUMAN_KEY}}
+
+### Acme, 2% within 10 days. Invoice date: 8 days ago
+POST {{baseUrl}}/dev/invoices/from-po/PO-1001?invoiceDate=2026-12-19
+Authorization: Bearer {{$dotenv AGENTLEDGER_HUMAN_KEY}}
+
+### Brightline, 3% within 14 days. Invoice date: 12 days ago
+POST {{baseUrl}}/dev/invoices/from-po/PO-1004?invoiceDate=2026-12-15
+Authorization: Bearer {{$dotenv AGENTLEDGER_HUMAN_KEY}}
+
+### Approve the Brightline payment
+POST {{baseUrl}}/dev/proposals/paste-the-id-here/approve
+Authorization: Bearer {{$dotenv AGENTLEDGER_HUMAN_KEY}}
+
+### Does the ledger still balance?
+GET {{baseUrl}}/ledger/trial-balance
+Authorization: Bearer {{$dotenv AGENTLEDGER_HUMAN_KEY}}

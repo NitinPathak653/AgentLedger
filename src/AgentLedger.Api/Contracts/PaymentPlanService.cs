@@ -23,7 +23,7 @@ public class PaymentPlanService(AgentLedgerDbContext db, ContractSearch search, 
     /// <returns>Null if there is no such invoice.</returns>
     public async Task<InvoicePlan?> PlanAsync(Guid invoiceId, CancellationToken ct)
     {
-        var invoice = await db.Invoices.AsNoTracking().SingleOrDefaultAsync(i => i.Id == invoiceId, ct);
+        var invoice = await db.Invoices.SingleOrDefaultAsync(i => i.Id == invoiceId, ct);
         if (invoice is null) return null;
 
         var hits = new List<ContractHit>();
@@ -36,6 +36,7 @@ public class PaymentPlanService(AgentLedgerDbContext db, ContractSearch search, 
 
         var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
         var plan = terms.Terms is null ? null : PaymentPlanner.Plan(invoice.Total, invoice.InvoiceDate, terms.Terms, today);
+        invoice.UseDiscountOf(plan); // from checked terms only; stored together with the audit entry below
 
         db.AuditLog.Add(new AuditEntry(clock.GetUtcNow(), PlannerActor, AuditAction.PaymentPlanned, nameof(Invoice), invoice.Id,
             plan?.Reason ?? $"A person has to read the contract: {string.Join(" ", terms.Problems)}",

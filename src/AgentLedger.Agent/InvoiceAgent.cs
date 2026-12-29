@@ -55,7 +55,7 @@ public sealed class InvoiceAgent(IChatClient chat, IEnumerable<AITool> tools, Ti
         var response = await agent.RunAsync($"Process invoice {invoiceNumber}.", session, cancellationToken: ct);
         var (input, output) = (response.Usage?.InputTokenCount ?? 0, response.Usage?.OutputTokenCount ?? 0);
 
-        for (var reminders = 0; reminders < 2 && run.Forgotten is { } reminder; reminders++)
+        for (var reminders = 0; reminders < 3 && run.Forgotten is { } reminder; reminders++)
         {
             response = await agent.RunAsync(reminder, session, cancellationToken: ct);
             input += response.Usage?.InputTokenCount ?? 0;

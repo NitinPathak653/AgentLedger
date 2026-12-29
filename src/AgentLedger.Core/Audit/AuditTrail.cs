@@ -55,7 +55,7 @@ public static class AuditTrail
         About(proposal, payment.PostedAt, LedgerActor, AuditAction.PaymentPosted, payment.Description, new
         {
             journalEntryId = payment.Id,
-            amount = payment.TotalDebits.ToString(),
+            amount = proposal.Amount.ToString(), // what left the bank; the debt can be higher (discount)
             bankAccount = proposal.BankAccount,
         });
 

@@ -24,21 +24,31 @@ public static class LedgerPostings
             ]);
     }
 
-    /// <summary>Paying an approved proposal: debit Accounts Payable, credit Bank.</summary>
+    /// <summary>
+    /// Paying an approved proposal: debit Accounts Payable for the whole debt, credit Bank for what we
+    /// pay, and credit Discounts Received for the rest, if we pay early enough for a discount.
+    /// </summary>
     public static JournalEntry Payment(PaymentProposal proposal, Invoice invoice, DateTimeOffset postedAt)
     {
         if (proposal.Status is not (ProposalStatus.AutoApproved or ProposalStatus.Approved))
             throw new InvalidOperationException($"The proposal is {proposal.Status}; only an approved proposal can be paid.");
         if (proposal.InvoiceId != invoice.Id)
             throw new InvalidOperationException("The proposal is for a different invoice.");
-        if (proposal.Amount != invoice.Total)
-            throw new InvalidOperationException($"The proposal amount {proposal.Amount} differs from the invoice total {invoice.Total}.");
+
+        // A proposal can wait for a person until its discount is over. Never pay less than we owe on this day.
+        var due = invoice.AmountDueOn(DateOnly.FromDateTime(postedAt.UtcDateTime));
+        if (proposal.Amount != due)
+            throw new InvalidOperationException($"The proposal is for {proposal.Amount}, but today {due} is due. Reject it and propose the payment again.");
+
+        List<JournalLine> lines =
+        [
+            Debit(ChartOfAccounts.AccountsPayable, invoice.Total),
+            Credit(ChartOfAccounts.Bank, proposal.Amount),
+        ];
+        var discount = invoice.Total - proposal.Amount;
+        if (discount.IsPositive) lines.Add(Credit(ChartOfAccounts.DiscountsReceived, discount));
 
         return new JournalEntry(JournalEntryKind.Payment, invoice.Id,
-            $"Payment of invoice {invoice.InvoiceNumber} (proposal {proposal.Id})", postedAt,
-            [
-                Debit(ChartOfAccounts.AccountsPayable, proposal.Amount),
-                Credit(ChartOfAccounts.Bank, proposal.Amount),
-            ]);
+            $"Payment of invoice {invoice.InvoiceNumber} (proposal {proposal.Id})", postedAt, lines);
     }
 }

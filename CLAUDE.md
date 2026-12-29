@@ -52,6 +52,8 @@ An agent may read, compare and propose payments; only deterministic C# rules
   policy engine, not a sentence in the instructions.
 - The outcome of a run comes from tool results, never from the text of the model.
 - Every invoice is processed without memory of the others.
+- `Invoice.AmountDueOn(day)` is the only place that decides what we pay. A discount comes only from a payment plan
+  with checked terms, never from a request.
 
 ## Commands
 

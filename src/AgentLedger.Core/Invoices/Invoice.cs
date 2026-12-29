@@ -1,4 +1,5 @@
 using AgentLedger.Core.Common;
+using AgentLedger.Core.Contracts;
 
 namespace AgentLedger.Core.Invoices;
 
@@ -25,6 +26,8 @@ public class Invoice
     public DateOnly InvoiceDate { get; private set; }
     public Money Total { get; private set; } = null!;
     public InvoiceStatus Status { get; private set; }
+    public decimal Discount { get; private set; }         // in the currency of Total; 0 = no discount
+    public DateOnly? DiscountUntil { get; private set; }  // the last day on which we may take it
     public IReadOnlyList<InvoiceLine> Lines => _lines;
 
     /// <summary>The sum of the lines. Compare it with Total: they should agree.</summary>
@@ -55,6 +58,27 @@ public class Invoice
     public void MarkMatched() => MoveTo(InvoiceStatus.Matched, InvoiceStatus.Received, InvoiceStatus.Mismatched);
     public void MarkMismatched() => MoveTo(InvoiceStatus.Mismatched, InvoiceStatus.Received, InvoiceStatus.Mismatched);
     public void MarkPaid() => MoveTo(InvoiceStatus.Paid, InvoiceStatus.Matched);
+
+    /// <summary>
+    /// Remembers the discount of a payment plan. The newest plan counts: a plan without a
+    /// discount, or no plan at all, removes an earlier one.
+    /// </summary>
+    public void UseDiscountOf(PaymentPlan? plan)
+    {
+        if (Status == InvoiceStatus.Paid) return; // too late, and the ledger already has the truth
+
+        var saves = plan is { Saved.IsPositive: true };
+        if (saves && plan!.Amount + plan.Saved != Total)
+            throw new InvalidOperationException($"The payment plan is not for the total of invoice {InvoiceNumber}.");
+
+        Discount = saves ? plan!.Saved.Amount : 0m;
+        DiscountUntil = saves ? plan!.PayOn : null;
+    }
+
+    /// <summary>What settles this invoice if we pay on this day. The only place that decides about the discount.</summary>
+    public Money AmountDueOn(DateOnly day) =>
+        day <= DiscountUntil ? Total - new Money(Discount, Total.Currency) : Total;
+
 
     private void MoveTo(InvoiceStatus next, params InvoiceStatus[] allowedFrom)
     {

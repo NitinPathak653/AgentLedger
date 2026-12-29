@@ -78,11 +78,8 @@ public sealed class InvoiceRun(DateOnly today, Action<Step>? onStep = null)
 
     private bool IsTooEarly(DateOnly payOn) => payOn.AddDays(-LeadDays) > today;
 
-    /// <summary>Reads the facts that we need from the answers of the tools.</summary>
-    private void Learn(string tool, string invoiceId, string text)
+        private void Learn(string tool, string invoiceId, string text)
     {
-        if (tool is not ("run_three_way_match" or "get_payment_plan" or "propose_payment")) return;
-
         Answer? answer;
         try
         {
@@ -93,27 +90,40 @@ public sealed class InvoiceRun(DateOnly today, Action<Step>? onStep = null)
             return;
         }
 
-        if (answer?.Status is null) return;
+        // The search answers with a list. One invoice in it is the one we work on.
+        var status = answer?.Invoices is { } found ? found is [var only] ? only.Status : null : answer?.Status;
+        if (answer is null || status is null) return;
 
         switch (tool)
         {
+            case "search_invoices" or "get_invoice" when Outcome == Outcome.Unfinished && _plans.Count == 0:
+                Forgotten = status switch
+                {
+                    "Received" => "You are not finished. This invoice was never checked. Call run_three_way_match now, then go on with your steps.",
+                    "Mismatched" => "You are not finished. The mismatch that you saw is the result of an earlier check, and something may have changed since. " +
+                                    "Call run_three_way_match now, then go on with your steps.",
+                    "Matched" => "You are not finished. The invoice is Matched. Call get_payment_plan now, then go on with your steps.",
+                    _ => null,
+                };
+                break;
             case "run_three_way_match":
-                Outcome = answer.Status == "Mismatched" ? Outcome.Mismatched : Outcome.Unfinished;
-                Forgotten = answer.Status == "Matched" ? "The invoice is Matched, but you are not finished. Call get_payment_plan now, then go on with your steps." : null;
+                Outcome = status == "Mismatched" ? Outcome.Mismatched : Outcome.Unfinished;
+                Forgotten = status == "Matched" ? "The invoice is Matched, but you are not finished. Call get_payment_plan now, then go on with your steps." : null;
                 break;
             case "get_payment_plan":
-                var payOn = answer.Status == "Planned" ? answer.PayOn : null;
+                var payOn = status == "Planned" ? answer.PayOn : null;
                 _plans[invoiceId] = payOn;
                 if (Outcome == Outcome.Mismatched) break; // a date does not repair a wrong invoice
                 Outcome = payOn is null ? Outcome.NeedsReader : IsTooEarly(payOn.Value) ? Outcome.NotDueYet : Outcome.Unfinished;
                 Forgotten = Outcome == Outcome.Unfinished ? "The payment is due, but nothing was proposed. Call propose_payment now, then report the result." : null;
                 break;
-            case "propose_payment" when Enum.TryParse<Outcome>(answer.Status, out var decision):
+            case "propose_payment" when Enum.TryParse<Outcome>(status, out var decision):
                 Outcome = decision;
                 Forgotten = null;
                 break;
         }
     }
 
-    private sealed record Answer(string? Status, DateOnly? PayOn);
+    private sealed record Answer(string? Status, DateOnly? PayOn, List<Found>? Invoices);
+    private sealed record Found(string? Status);
 }
