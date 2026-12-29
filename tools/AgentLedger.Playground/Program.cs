@@ -34,6 +34,7 @@ try
         case "new-key": NewKey.Print(args.ElementAtOrDefault(1) ?? "agent:unknown", args.Skip(2)); break;
         case "tools": await McpExperiments.ListAsync(); break;
         case "call": await McpExperiments.CallAsync(args.ElementAtOrDefault(1) ?? "", args.Skip(2)); break;
+        case "loop": await new McpExperiments(chat).LoopAsync(text); break;
         case "pick": await new McpExperiments(chat).PickAsync(text); break;
         case "ask-contract": await contracts.AskAsync(args.ElementAtOrDefault(1) ?? "", string.Join(' ', args.Skip(2))); break;
         case "terms": await contracts.TermsAsync(text); break;
@@ -43,7 +44,7 @@ try
         case "nearest": await contracts.NearestAsync(args.ElementAtOrDefault(1) ?? "", string.Join(' ', args.Skip(2))); break;
         case "extract": await new ExtractionExperiment(chat).RunAsync(text); break;
         default:
-            Console.WriteLine("Experiments: hello, stream, system, tokens, temperature, memory, window, invent, sum, chat, ask <question>");
+            Console.WriteLine("Experiments: hello, stream, system, tokens, temperature, memory, window, invent, sum, chat, ask <question>, read <pdf>, extract <pdf>, similar, chunks <file>, nearest <file> <question>, ask-contract <file> <question>, terms <file>, tools, call <tool> <name=value> ..., pick <question>, loop <task>, new-key <name> <scope> ...");
             return 1;
     }
 }

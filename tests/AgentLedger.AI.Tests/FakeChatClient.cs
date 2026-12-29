@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.Extensions.AI;
 
 namespace AgentLedger.AI.Tests;
@@ -16,6 +17,15 @@ public sealed class FakeChatClient(params ChatResponse[] answers) : IChatClient
         new(new ChatMessage(ChatRole.Assistant, text))
         {
             FinishReason = reason ?? ChatFinishReason.Stop,
+            Usage = new UsageDetails { InputTokenCount = 100, OutputTokenCount = 20 },
+        };
+
+    /// <summary>The model wants a tool: Wants("get_invoice", new { invoiceId = "..." }).</summary>
+    public static ChatResponse Wants(string tool, object arguments) =>
+        new(new ChatMessage(ChatRole.Assistant, [new FunctionCallContent(Guid.NewGuid().ToString("N"), tool,
+            JsonSerializer.SerializeToElement(arguments).EnumerateObject().ToDictionary(p => p.Name, p => (object?)p.Value))]))
+        {
+            FinishReason = ChatFinishReason.ToolCalls,
             Usage = new UsageDetails { InputTokenCount = 100, OutputTokenCount = 20 },
         };
 

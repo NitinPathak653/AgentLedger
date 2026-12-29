@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/AgentLedger.Agent/AgentLedger.Agent.csproj" />
     <Project Path="src/AgentLedger.AI/AgentLedger.AI.csproj" />
     <Project Path="src/AgentLedger.Api/AgentLedger.Api.csproj" />
     <Project Path="src/AgentLedger.ApiKeys/AgentLedger.ApiKeys.csproj" />

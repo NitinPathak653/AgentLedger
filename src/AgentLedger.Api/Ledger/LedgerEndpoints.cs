@@ -46,14 +46,14 @@ public static class LedgerEndpoints
         if (!app.Environment.IsDevelopment()) return;
 
         // DEV ONLY. Pretends an invoice arrived that copies its purchase order. The match is real.
-        app.MapPost("/dev/invoices/from-po/{poNumber}", async (string poNumber, string? invoiceNumber,
-            AgentLedgerDbContext db, InvoiceMatchService matcher, ClaimsPrincipal caller, TimeProvider clock, CancellationToken ct) =>
+        app.MapPost("/dev/invoices/from-po/{poNumber}", async (string poNumber, string? invoiceNumber, DateOnly? invoiceDate,
+        AgentLedgerDbContext db, InvoiceMatchService matcher, ClaimsPrincipal caller, TimeProvider clock, CancellationToken ct) =>
         {
             var po = await db.PurchaseOrders.SingleOrDefaultAsync(p => p.PoNumber == poNumber, ct);
             if (po is null) return Results.NotFound();
 
             var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
-            var invoice = new Invoice(po.VendorId, invoiceNumber ?? $"INV-{po.PoNumber}", po.PoNumber, today, po.Total);
+            var invoice = new Invoice(po.VendorId, invoiceNumber ?? $"INV-{po.PoNumber}", po.PoNumber, invoiceDate ?? today, po.Total);
             foreach (var line in po.Lines)
                 invoice.AddLine(line.ItemCode, line.Description, line.Quantity, line.UnitPrice.Amount);
 

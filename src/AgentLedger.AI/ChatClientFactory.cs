@@ -1,5 +1,6 @@
 using Microsoft.Extensions.AI;
 using OllamaSharp;
+using OllamaSharp.Models;
 
 namespace AgentLedger.AI;
 
@@ -10,6 +11,9 @@ public static class ChatClientFactory
 
     public static IEmbeddingGenerator<string, Embedding<float>> CreateEmbeddingGenerator(AiSettings settings) =>
         Connect(settings, settings.EmbeddingModel);
+
+    /// <summary>How many tokens the model can see at once. An agent needs more than the 4,096 that Ollama gives by default.</summary>
+    public static ChatOptions WithContextWindow(this ChatOptions options, int tokens) => options.AddOllamaOption(OllamaOption.NumCtx, tokens);
 
     private static OllamaApiClient Connect(AiSettings settings, string model)
     {

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using AgentLedger.AI;
 using Microsoft.Extensions.AI;
 using ModelContextProtocol;
 using ModelContextProtocol.Client;
@@ -76,6 +77,40 @@ public class McpExperiments(IChatClient chat)
         foreach (var call in calls) Console.WriteLine($"The model wants to call: {call.Name}({JsonSerializer.Serialize(call.Arguments)})");
         if (calls.Count == 0) Console.WriteLine($"No tool. The model says: {answer.Text}");
         Console.WriteLine($"[{answer.Usage?.InputTokenCount} tokens in, {answer.Usage?.OutputTokenCount} out]");
+    }
+
+        /// <summary>Step 14: an agent without a framework. It asks the model, runs the tools it wants, and asks again.</summary>
+    public async Task LoopAsync(string task)
+    {
+        await using var mcp = await ConnectAsync();
+        var tools = await mcp.ListToolsAsync();
+        var options = new ChatOptions { Temperature = 0, MaxOutputTokens = 600, Tools = [.. tools] }.WithContextWindow(8192);
+        List<ChatMessage> messages = [new(ChatRole.System, mcp.ServerInstructions), new(ChatRole.User, task)];
+
+        for (var turn = 1; turn <= 10; turn++)
+        {
+            var answer = await chat.GetResponseAsync(messages, options);
+            messages.AddRange(answer.Messages); // the model must see its own wishes again
+            Console.WriteLine($"Turn {turn}: {messages.Count} messages, {answer.Usage?.InputTokenCount} tokens in");
+
+            var calls = answer.Messages.SelectMany(m => m.Contents).OfType<FunctionCallContent>().ToList();
+            if (calls.Count == 0) // no wish left: this is the final answer
+            {
+                Console.WriteLine($"\n{answer.Text}");
+                return;
+            }
+
+            foreach (var call in calls)
+            {
+                Console.WriteLine($"  {call.Name}({JsonSerializer.Serialize(call.Arguments)})");
+                var result = tools.Any(t => t.Name == call.Name)
+                    ? string.Join('\n', (await mcp.CallToolAsync(call.Name, call.Arguments?.AsReadOnly())).Content.OfType<TextContentBlock>().Select(c => c.Text))
+                    : $"There is no tool '{call.Name}'.";
+                messages.Add(new ChatMessage(ChatRole.Tool, [new FunctionResultContent(call.CallId, result)]));
+            }
+        }
+
+        Console.WriteLine("Stopped after 10 turns.");
     }
 
     private static IEnumerable<string> Parameters(McpClientTool tool)

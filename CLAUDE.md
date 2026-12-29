@@ -47,6 +47,11 @@ An agent may read, compare and propose payments; only deterministic C# rules
 - In the API, an endpoint is for people only, unless it is marked `ForTools()`. In the MCP server,
   every tool has `[Authorize(Scopes...)]`. A change to either needs a change in `AccessTests`.
 - Names in the audit log come from the key of the caller, never from the body of a request or a tool parameter.
+- `AgentLedger.Agent` reaches AgentLedger only through the MCP server. It never references the API or a database package.
+- Every tool call of the agent goes through `InvoiceRun`. What must always be true is code there or in the
+  policy engine, not a sentence in the instructions.
+- The outcome of a run comes from tool results, never from the text of the model.
+- Every invoice is processed without memory of the others.
 
 ## Commands
 
@@ -63,3 +68,5 @@ An agent may read, compare and propose payments; only deterministic C# rules
 - Try the tools: `dotnet run --project tools/AgentLedger.Playground -- tools`, `... -- call search_invoices vendor=acme`,
   `... -- pick "Which invoices did not match?"`
   - Make an API key: `dotnet run --project tools/AgentLedger.Playground -- new-key agent:my-agent invoices:read`
+  - Run the agent (API, MCP server and Ollama must run; needs `AGENTLEDGER_KEY`):
+  `dotnet run --project src/AgentLedger.Agent -- INV-PO-1016`, or `-- all`, or `-- chat`
