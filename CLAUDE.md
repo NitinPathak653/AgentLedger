@@ -64,11 +64,14 @@ An agent may read, compare and propose payments; only deterministic C# rules
 - Text from outside (invoices, contracts, and everything that a model wrote after reading them) is untrusted. It goes into a prompt only through `UntrustedText.WithoutMarkers`, and no decision may depend on it without a check in code.
 - If a document gives two answers for a field that decides about money, a person looks. Never let a model choose.
 - One agent run may touch one invoice. `InvoiceRun` enforces this, not the prompt.
+- Telemetry only watches. No decision may depend on it, and it never replaces the audit log.
+- Spans, metrics and logs contain facts (ids, model, tokens, outcome), never prompts, answers, justifications or texts from documents.
+- A new program calls `AddTelemetry()` (web) or `Telemetry.Start()` (console), and is added to `src/AgentLedger.AppHost/Program.cs`.
 
 ## Commands
 
 - Build: `dotnet build`
-- Test: `dotnet test` (needs Postgres: `docker compose up -d`)
+- Test: `dotnet test` (needs Postgres: `aspire run` starts it, and it keeps running. Stop Aspire before you build or test.)
 - Run the API: `dotnet run --project src/AgentLedger.Api`
 - AI experiments: `dotnet run --project tools/AgentLedger.Playground -- hello` (needs Ollama and `llama3.2:3b`)
 - Sample invoices: `dotnet run --project tools/AgentLedger.SampleInvoices`, then
@@ -85,3 +88,5 @@ An agent may read, compare and propose payments; only deterministic C# rules
   - Show what the agent did today: `dotnet run --project src/AgentLedger.Agent -- runs`
   - Run the evals: `dotnet run --project tests/AgentLedger.Evals -- reading --label <name>` (slow, needs Ollama), then `-- compare <run> <run>`
   - Attack the system: `dotnet run --project tests/AgentLedger.Evals -- attack --label <name>` (slow, needs Ollama). "Wrong payments" must be 0.
+  - Start everything: `aspire run` (dashboard: http://localhost:15080). Do not use `docker compose up` at the same time, and never `docker compose down -v`.
+- Look at the last runs: `aspire otel traces`. Cost per day: `dotnet run --project src/AgentLedger.Agent -- costs`

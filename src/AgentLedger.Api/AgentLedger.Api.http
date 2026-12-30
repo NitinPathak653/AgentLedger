@@ -304,3 +304,11 @@ Authorization: Bearer {{$dotenv AGENTLEDGER_HUMAN_KEY}}
 ### Harbor, difficult contract. Invoice date: 40 days ago
 POST {{baseUrl}}/dev/invoices/from-po/PO-1022?invoiceDate=2026-11-17
 Authorization: Bearer {{$dotenv AGENTLEDGER_HUMAN_KEY}}
+
+### Contracts (only after a fresh database; takes a little)
+POST {{baseUrl}}/dev/contracts/ingest-samples
+Authorization: Bearer {{$dotenv AGENTLEDGER_HUMAN_KEY}}
+
+### Fastlane, 17.80 EUR. Invoice date: 7 days ago
+POST {{baseUrl}}/dev/invoices/from-po/PO-1018?invoiceDate=2026-12-23
+Authorization: Bearer {{$dotenv AGENTLEDGER_HUMAN_KEY}}

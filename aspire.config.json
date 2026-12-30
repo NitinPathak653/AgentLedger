@@ -1,0 +1,5 @@
+{
+  "appHost": {
+    "path": "src/AgentLedger.AppHost/AgentLedger.AppHost.csproj"
+  }
+}
