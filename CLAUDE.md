@@ -54,6 +54,10 @@ An agent may read, compare and propose payments; only deterministic C# rules
 - Every invoice is processed without memory of the others.
 - `Invoice.AmountDueOn(day)` is the only place that decides what we pay. A discount comes only from a payment plan
   with checked terms, never from a request.
+- Every question to the agent's model goes through `MeteredChatClient`, and every run through `InvoiceAgent.RunAsync`.
+  No other code may call the model directly, or it is not counted and not limited.
+- `Status` says how a run ended, `Outcome` says what happened to the invoice. Never derive one from the other.
+- Run files are the agent's own diary. The proof is the audit log.
 
 ## Commands
 
@@ -72,3 +76,4 @@ An agent may read, compare and propose payments; only deterministic C# rules
   - Make an API key: `dotnet run --project tools/AgentLedger.Playground -- new-key agent:my-agent invoices:read`
   - Run the agent (API, MCP server and Ollama must run; needs `AGENTLEDGER_KEY`):
   `dotnet run --project src/AgentLedger.Agent -- INV-PO-1016`, or `-- all`, or `-- chat`
+  - Show what the agent did today: `dotnet run --project src/AgentLedger.Agent -- runs`

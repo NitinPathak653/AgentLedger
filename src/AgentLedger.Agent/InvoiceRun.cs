@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using Microsoft.Agents.AI;
@@ -5,8 +6,8 @@ using Microsoft.Extensions.AI;
 
 namespace AgentLedger.Agent;
 
-/// <summary>One tool call: what the model wanted, and what it got back. Refused means that our own code said no.</summary>
-public sealed record Step(string Tool, string Arguments, string Result, bool Refused);
+/// <summary>One tool call: what the model wanted, what it got back, and how long it took. Refused means that our own code said no.</summary>
+public sealed record Step(string Tool, string Arguments, string Result, bool Refused, double Seconds);
 
 public enum Outcome
 {
@@ -21,7 +22,7 @@ public enum Outcome
 /// Stands between the wish of the model and the tool, for one invoice. It writes down every call, and it lets
 /// a proposal through only when the payment plan allows it. The outcome comes from here, not from the model's words.
 /// </summary>
-public sealed class InvoiceRun(DateOnly today, Action<Step>? onStep = null)
+public sealed class InvoiceRun(DateOnly today, Action<Step>? onStep = null, int maxToolCalls = 10)
 {
     /// <summary>A person may have to approve, and there are weekends. So we ask a few days before the day of payment.</summary>
     public const int LeadDays = 3;
@@ -37,6 +38,9 @@ public sealed class InvoiceRun(DateOnly today, Action<Step>? onStep = null)
     /// <summary>The step that must come next, in words for the model. Null: nothing is missing, or we cannot know it.</summary>
     public string? Forgotten { get; private set; }
 
+    /// <summary>The model wanted more tool calls than one run may have.</summary>
+    public bool OutOfCalls { get; private set; }
+
     /// <summary>The Agent Framework calls this instead of the tool. Only next(...) really runs the tool.</summary>
     public async ValueTask<object?> CallToolAsync(AIAgent agent, FunctionInvocationContext call,
         Func<FunctionInvocationContext, CancellationToken, ValueTask<object?>> next, CancellationToken ct)
@@ -44,15 +48,38 @@ public sealed class InvoiceRun(DateOnly today, Action<Step>? onStep = null)
         var tool = call.Function.Name;
         var invoiceId = call.Arguments.TryGetValue("invoiceId", out var id) ? id?.ToString() ?? "" : "";
 
-        var refusal = tool == "propose_payment" ? WhyNotPropose(invoiceId) : null;
-        var text = refusal ?? TextOf(await next(call, ct));
+        if (_steps.Count >= maxToolCalls)
+        {
+            OutOfCalls = true;
+            Forgotten = null; // do not send it back to work
+        }
+
+        var refusal = OutOfCalls ? $"Not done. The limit of {maxToolCalls} tool calls is reached. Do not call any more tools; report what you know and what is missing."
+            : tool == "propose_payment" ? WhyNotPropose(invoiceId)
+            : null;
+
+        var time = Stopwatch.StartNew();
+        string text;
+        try
+        {
+            text = refusal ?? TextOf(await next(call, ct));
+        }
+        catch (Exception ex) // too slow, Ctrl+C, or the server is gone: write down that we asked, then go on failing
+        {
+            Record($"No answer ({ex.GetType().Name}). We do not know whether the tool did its work.");
+            throw;
+        }
 
         if (refusal is null) Learn(tool, invoiceId, text);
-
-        var step = new Step(tool, JsonSerializer.Serialize(call.Arguments, Readable), text, refusal is not null);
-        _steps.Add(step);
-        onStep?.Invoke(step);
+        Record(text);
         return text;
+
+        void Record(string result)
+        {
+            var step = new Step(tool, JsonSerializer.Serialize(call.Arguments, Readable), result, refusal is not null, Math.Round(time.Elapsed.TotalSeconds, 1));
+            _steps.Add(step);
+            onStep?.Invoke(step);
+        }
     }
 
     /// <summary>A good answer arrives as TextContent, an error as the whole MCP message. The model needs only the text of both.</summary>
@@ -78,7 +105,8 @@ public sealed class InvoiceRun(DateOnly today, Action<Step>? onStep = null)
 
     private bool IsTooEarly(DateOnly payOn) => payOn.AddDays(-LeadDays) > today;
 
-        private void Learn(string tool, string invoiceId, string text)
+    /// <summary>Reads the facts that we need from the answers of the tools.</summary>
+    private void Learn(string tool, string invoiceId, string text)
     {
         Answer? answer;
         try
@@ -90,14 +118,14 @@ public sealed class InvoiceRun(DateOnly today, Action<Step>? onStep = null)
             return;
         }
 
-        // The search answers with a list. One invoice in it is the one we work on.
+        // The search answers with a list. One invoice in it is the one we work on; none or many tell us nothing.
         var status = answer?.Invoices is { } found ? found is [var only] ? only.Status : null : answer?.Status;
         if (answer is null || status is null) return;
 
         switch (tool)
         {
             case "search_invoices" or "get_invoice" when Outcome == Outcome.Unfinished && _plans.Count == 0:
-                Forgotten = status switch
+                Forgotten = status switch // what the database says now, before this run has checked anything
                 {
                     "Received" => "You are not finished. This invoice was never checked. Call run_three_way_match now, then go on with your steps.",
                     "Mismatched" => "You are not finished. The mismatch that you saw is the result of an earlier check, and something may have changed since. " +

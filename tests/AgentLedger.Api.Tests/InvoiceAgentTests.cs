@@ -34,7 +34,7 @@ public class InvoiceAgentTests(ApiFactory api)
     private static ChatResponse Plan(string id = Id) => Wants("get_payment_plan", new { invoiceId = id });
     private static ChatResponse Propose(string id = Id) => Wants("propose_payment", new { invoiceId = id, justification = "Because." });
 
-    private async Task<InvoiceResult> RunAsync(params ChatResponse[] script) =>
+    private async Task<AgentRun> RunAsync(params ChatResponse[] script) =>
         await new InvoiceAgent(new FakeChatClient(script), Tools, new FixedClock(Today)).ProcessAsync("INV-1");
 
     [Theory]

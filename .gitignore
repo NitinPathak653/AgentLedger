@@ -485,3 +485,6 @@ $RECYCLE.BIN/
 CLAUDE.local.md
 .claude/settings.local.json
 .env
+
+# What the agent did (Step 15)
+runs/
