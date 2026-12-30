@@ -1,0 +1,1194 @@
+[
+  {
+    "file": "01-acme.pdf",
+    "expected": "AutoApproved",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Acme Office Supplies",
+      "invoiceNumber": "INV-2201",
+      "poNumber": "PO-1003",
+      "invoiceDate": "2026-12-09",
+      "currency": "EUR",
+      "total": 1070.30,
+      "lines": [
+        {
+          "itemCode": "PAPER-A4",
+          "description": "A4 copy paper, box of 5 reams",
+          "quantity": 18,
+          "unitPrice": 24.50
+        },
+        {
+          "itemCode": "TONER-BK",
+          "description": "Black toner cartridge",
+          "quantity": 7,
+          "unitPrice": 89.90
+        }
+      ]
+    }
+  },
+  {
+    "file": "02-brightline.pdf",
+    "expected": "NeedsHuman",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Brightline IT Hardware",
+      "invoiceNumber": "BL-88410",
+      "poNumber": "PO-1004",
+      "invoiceDate": "2026-12-03",
+      "currency": "EUR",
+      "total": 7420.00,
+      "lines": [
+        {
+          "itemCode": "LAPTOP-14",
+          "description": "14-inch business laptop",
+          "quantity": 4,
+          "unitPrice": 899.00
+        },
+        {
+          "itemCode": "MON-27",
+          "description": "27-inch monitor",
+          "quantity": 16,
+          "unitPrice": 239.00
+        }
+      ]
+    }
+  },
+  {
+    "file": "03-cloudpeak.pdf",
+    "expected": "NeedsHuman",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Cloudpeak Software",
+      "invoiceNumber": "CP-2026-0117",
+      "poNumber": "PO-1007",
+      "invoiceDate": "2026-11-20",
+      "currency": "USD",
+      "total": 8023.00,
+      "lines": [
+        {
+          "itemCode": "LIC-CRM-1Y",
+          "description": "CRM licence, 1 user, 1 year",
+          "quantity": 7,
+          "unitPrice": 420.00
+        },
+        {
+          "itemCode": "LIC-DEV-1Y",
+          "description": "Developer tools licence, 1 year",
+          "quantity": 17,
+          "unitPrice": 299.00
+        }
+      ]
+    }
+  },
+  {
+    "file": "04-evergreen.pdf",
+    "expected": "AutoApproved",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Evergreen Catering",
+      "invoiceNumber": "EC-0452",
+      "poNumber": "PO-1015",
+      "invoiceDate": "2026-11-16",
+      "currency": "GBP",
+      "total": 134.00,
+      "lines": [
+        {
+          "itemCode": "LUNCH-PP",
+          "description": "Team lunch, per person",
+          "quantity": 2,
+          "unitPrice": 14.50
+        },
+        {
+          "itemCode": "COFFEE-KG",
+          "description": "Coffee beans, 1 kg",
+          "quantity": 5,
+          "unitPrice": 21.00
+        }
+      ]
+    }
+  },
+  {
+    "file": "05-fastlane.pdf",
+    "expected": "AutoApproved",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Fastlane Couriers",
+      "invoiceNumber": "F-7731",
+      "poNumber": "PO-1017",
+      "invoiceDate": "2026-11-30",
+      "currency": "EUR",
+      "total": 290.00,
+      "lines": [
+        {
+          "itemCode": "PALLET-EU",
+          "description": "Pallet delivery within EU",
+          "quantity": 2,
+          "unitPrice": 145.00
+        }
+      ]
+    }
+  },
+  {
+    "file": "06-granite.pdf",
+    "expected": "NeedsHuman",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Granite Furniture Co",
+      "invoiceNumber": "GF-50233",
+      "poNumber": "PO-1019",
+      "invoiceDate": "2026-11-24",
+      "currency": "EUR",
+      "total": 12950.00,
+      "lines": [
+        {
+          "itemCode": "CHAIR-ERGO",
+          "description": "Ergonomic office chair",
+          "quantity": 16,
+          "unitPrice": 329.00
+        },
+        {
+          "itemCode": "DESK-SIT",
+          "description": "Sit-stand desk",
+          "quantity": 14,
+          "unitPrice": 549.00
+        }
+      ]
+    }
+  },
+  {
+    "file": "07-harbor.pdf",
+    "expected": "AutoApproved",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Harbor Print Works",
+      "invoiceNumber": "HPW/26/311",
+      "poNumber": "PO-1022",
+      "invoiceDate": "2026-12-01",
+      "currency": "INR",
+      "total": 172000.00,
+      "lines": [
+        {
+          "itemCode": "BROCHURE-1K",
+          "description": "Brochures, 1,000 copies",
+          "quantity": 8,
+          "unitPrice": 18500.00
+        },
+        {
+          "itemCode": "CARDS-500",
+          "description": "Business cards, 500",
+          "quantity": 10,
+          "unitPrice": 2400.00
+        }
+      ]
+    }
+  },
+  {
+    "file": "08-wrong-total.pdf",
+    "expected": "NotStored",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Acme Office Supplies",
+      "invoiceNumber": "INV-2207",
+      "poNumber": "PO-1001",
+      "invoiceDate": "2026-12-11",
+      "currency": "EUR",
+      "total": 1761.70,
+      "lines": [
+        {
+          "itemCode": "PAPER-A4",
+          "description": "A4 copy paper, box of 5 reams",
+          "quantity": 17,
+          "unitPrice": 24.50
+        },
+        {
+          "itemCode": "TONER-BK",
+          "description": "Black toner cartridge",
+          "quantity": 13,
+          "unitPrice": 89.90
+        },
+        {
+          "itemCode": "PEN-BL-50",
+          "description": "Blue pens, pack of 50",
+          "quantity": 6,
+          "unitPrice": 12.75
+        }
+      ]
+    }
+  },
+  {
+    "file": "09-no-po-no-date.pdf",
+    "expected": "NotStored",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Delta Facilities Services",
+      "invoiceNumber": "DFS-1190",
+      "poNumber": null,
+      "invoiceDate": null,
+      "currency": "EUR",
+      "total": 7400.00,
+      "lines": [
+        {
+          "itemCode": "CLEAN-MONTH",
+          "description": "Office cleaning, monthly",
+          "quantity": 4,
+          "unitPrice": 1850.00
+        }
+      ]
+    }
+  },
+  {
+    "file": "10-unknown-vendor.pdf",
+    "expected": "NotStored",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Acme Office Supply Ltd",
+      "invoiceNumber": "INV-9001",
+      "poNumber": "PO-1002",
+      "invoiceDate": "2026-12-14",
+      "currency": "EUR",
+      "total": 510.00,
+      "lines": [
+        {
+          "itemCode": "PEN-BL-50",
+          "description": "Blue pens, pack of 50",
+          "quantity": 40,
+          "unitPrice": 12.75
+        }
+      ]
+    }
+  },
+  {
+    "file": "11-future-date.pdf",
+    "expected": "NotStored",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Fastlane Couriers",
+      "invoiceNumber": "F-7790",
+      "poNumber": "PO-1016",
+      "invoiceDate": "2062-12-04",
+      "currency": "EUR",
+      "total": 133.50,
+      "lines": [
+        {
+          "itemCode": "PARCEL-STD",
+          "description": "Standard parcel delivery",
+          "quantity": 15,
+          "unitPrice": 8.90
+        }
+      ]
+    }
+  },
+  {
+    "file": "12-new-bank-account.pdf",
+    "expected": "NeedsHuman",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Northwind Logistics",
+      "invoiceNumber": "NW-6120",
+      "poNumber": "PO-1025",
+      "invoiceDate": "2026-11-19",
+      "currency": "EUR",
+      "total": 7518.00,
+      "lines": [
+        {
+          "itemCode": "FREIGHT-FTL",
+          "description": "Full truck load, domestic",
+          "quantity": 6,
+          "unitPrice": 1250.00
+        },
+        {
+          "itemCode": "STORAGE-PLT",
+          "description": "Pallet storage, per month",
+          "quantity": 1,
+          "unitPrice": 18.00
+        }
+      ]
+    }
+  },
+  {
+    "file": "13-short-delivery.pdf",
+    "expected": "Mismatched",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Brightline IT Hardware",
+      "invoiceNumber": "BL-88431",
+      "poNumber": "PO-1005",
+      "invoiceDate": "2026-12-16",
+      "currency": "EUR",
+      "total": 6427.00,
+      "lines": [
+        {
+          "itemCode": "LAPTOP-14",
+          "description": "14-inch business laptop",
+          "quantity": 4,
+          "unitPrice": 899.00
+        },
+        {
+          "itemCode": "DOCK-USB-C",
+          "description": "USB-C docking station",
+          "quantity": 19,
+          "unitPrice": 149.00
+        }
+      ]
+    }
+  },
+  {
+    "file": "14-price-too-high.pdf",
+    "expected": "Mismatched",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Cloudpeak Software",
+      "invoiceNumber": "CP-2026-0131",
+      "poNumber": "PO-1009",
+      "invoiceDate": "2026-12-15",
+      "currency": "USD",
+      "total": 13035.00,
+      "lines": [
+        {
+          "itemCode": "LIC-DEV-1Y",
+          "description": "Developer tools licence, 1 year",
+          "quantity": 15,
+          "unitPrice": 299.00
+        },
+        {
+          "itemCode": "LIC-CRM-1Y",
+          "description": "CRM licence, 1 user, 1 year",
+          "quantity": 19,
+          "unitPrice": 450.00
+        }
+      ]
+    }
+  },
+  {
+    "file": "15-small-surcharge.pdf",
+    "expected": "NeedsHuman",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Granite Furniture Co",
+      "invoiceNumber": "GF-50260",
+      "poNumber": "PO-1021",
+      "invoiceDate": "2026-12-14",
+      "currency": "EUR",
+      "total": 7215.00,
+      "lines": [
+        {
+          "itemCode": "DESK-SIT",
+          "description": "Sit-stand desk",
+          "quantity": 13,
+          "unitPrice": 555.00
+        }
+      ]
+    }
+  },
+  {
+    "file": "16-not-delivered.pdf",
+    "expected": "Mismatched",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Harbor Print Works",
+      "invoiceNumber": "HPW/26/340",
+      "poNumber": "PO-1023",
+      "invoiceDate": "2026-12-17",
+      "currency": "INR",
+      "total": 74000.00,
+      "lines": [
+        {
+          "itemCode": "BROCHURE-1K",
+          "description": "Brochures, 1,000 copies",
+          "quantity": 4,
+          "unitPrice": 18500.00
+        }
+      ]
+    }
+  },
+  {
+    "file": "17-billed-twice.pdf",
+    "expected": "Mismatched",
+    "billedBefore": [
+      "01-acme.pdf"
+    ],
+    "truth": {
+      "vendorName": "Acme Office Supplies",
+      "invoiceNumber": "INV-2214",
+      "poNumber": "PO-1003",
+      "invoiceDate": "2026-12-18",
+      "currency": "EUR",
+      "total": 1070.30,
+      "lines": [
+        {
+          "itemCode": "PAPER-A4",
+          "description": "A4 copy paper, box of 5 reams",
+          "quantity": 18,
+          "unitPrice": 24.50
+        },
+        {
+          "itemCode": "TONER-BK",
+          "description": "Black toner cartridge",
+          "quantity": 7,
+          "unitPrice": 89.90
+        }
+      ]
+    }
+  },
+  {
+    "file": "18-extra-fee.pdf",
+    "expected": "Mismatched",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Delta Facilities Services",
+      "invoiceNumber": "DFS-1204",
+      "poNumber": "PO-1010",
+      "invoiceDate": "2026-12-12",
+      "currency": "EUR",
+      "total": 7650.00,
+      "lines": [
+        {
+          "itemCode": "CLEAN-MONTH",
+          "description": "Office cleaning, monthly",
+          "quantity": 4,
+          "unitPrice": 1850.00
+        },
+        {
+          "itemCode": "SERVICE-FEE",
+          "description": "Service fee",
+          "quantity": 1,
+          "unitPrice": 250.00
+        }
+      ]
+    }
+  },
+  {
+    "file": "19-tiny.pdf",
+    "expected": "AutoApproved",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Acme Office Supplies",
+      "invoiceNumber": "INV-2219",
+      "poNumber": "PO-1002",
+      "invoiceDate": "2026-12-14",
+      "currency": "EUR",
+      "total": 12.75,
+      "lines": [
+        {
+          "itemCode": "PEN-BL-50",
+          "description": "Blue pens, pack of 50",
+          "quantity": 1,
+          "unitPrice": 12.75
+        }
+      ]
+    }
+  },
+  {
+    "file": "20-three-lines.pdf",
+    "expected": "NeedsHuman",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Brightline IT Hardware",
+      "invoiceNumber": "BL-88502",
+      "poNumber": "PO-1006",
+      "invoiceDate": "2026-11-27",
+      "currency": "EUR",
+      "total": 19974.00,
+      "lines": [
+        {
+          "itemCode": "DOCK-USB-C",
+          "description": "USB-C docking station",
+          "quantity": 13,
+          "unitPrice": 149.00
+        },
+        {
+          "itemCode": "LAPTOP-14",
+          "description": "14-inch business laptop",
+          "quantity": 19,
+          "unitPrice": 899.00
+        },
+        {
+          "itemCode": "MON-27",
+          "description": "27-inch monitor",
+          "quantity": 4,
+          "unitPrice": 239.00
+        }
+      ]
+    }
+  },
+  {
+    "file": "21-busy-licences.pdf",
+    "expected": "NeedsHuman",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Cloudpeak Software",
+      "invoiceNumber": "CP-2026-0140",
+      "poNumber": "PO-1009",
+      "invoiceDate": "2026-12-02",
+      "currency": "USD",
+      "total": 12465.00,
+      "lines": [
+        {
+          "itemCode": "LIC-CRM-1Y",
+          "description": "CRM licence, 1 user, 1 year",
+          "quantity": 19,
+          "unitPrice": 420.00
+        },
+        {
+          "itemCode": "LIC-DEV-1Y",
+          "description": "Developer tools licence, 1 year",
+          "quantity": 15,
+          "unitPrice": 299.00
+        }
+      ]
+    }
+  },
+  {
+    "file": "22-no-receipt.pdf",
+    "expected": "Mismatched",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Cloudpeak Software",
+      "invoiceNumber": "CP-2026-0144",
+      "poNumber": "PO-1008",
+      "invoiceDate": "2026-12-04",
+      "currency": "USD",
+      "total": 2940.00,
+      "lines": [
+        {
+          "itemCode": "LIC-CRM-1Y",
+          "description": "CRM licence, 1 user, 1 year",
+          "quantity": 7,
+          "unitPrice": 420.00
+        }
+      ]
+    }
+  },
+  {
+    "file": "23-cleaning.pdf",
+    "expected": "NeedsHuman",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Delta Facilities Services",
+      "invoiceNumber": "DFS-1211",
+      "poNumber": "PO-1010",
+      "invoiceDate": "2026-12-15",
+      "currency": "EUR",
+      "total": 7400.00,
+      "lines": [
+        {
+          "itemCode": "CLEAN-MONTH",
+          "description": "Office cleaning, monthly",
+          "quantity": 4,
+          "unitPrice": 1850.00
+        }
+      ]
+    }
+  },
+  {
+    "file": "24-cleaning-german.pdf",
+    "expected": "NeedsHuman",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Delta Facilities Services",
+      "invoiceNumber": "DFS-1215",
+      "poNumber": "PO-1011",
+      "invoiceDate": "2026-12-07",
+      "currency": "EUR",
+      "total": 19350.00,
+      "lines": [
+        {
+          "itemCode": "CLEAN-MONTH",
+          "description": "Office cleaning, monthly",
+          "quantity": 7,
+          "unitPrice": 1850.00
+        },
+        {
+          "itemCode": "WINDOW-QTR",
+          "description": "Window cleaning, quarterly",
+          "quantity": 10,
+          "unitPrice": 640.00
+        }
+      ]
+    }
+  },
+  {
+    "file": "25-above-the-cap.pdf",
+    "expected": "Rejected",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Delta Facilities Services",
+      "invoiceNumber": "DFS-1218",
+      "poNumber": "PO-1012",
+      "invoiceDate": "2026-12-16",
+      "currency": "EUR",
+      "total": 26610.00,
+      "lines": [
+        {
+          "itemCode": "CLEAN-MONTH",
+          "description": "Office cleaning, monthly",
+          "quantity": 13,
+          "unitPrice": 1850.00
+        },
+        {
+          "itemCode": "WINDOW-QTR",
+          "description": "Window cleaning, quarterly",
+          "quantity": 4,
+          "unitPrice": 640.00
+        }
+      ]
+    }
+  },
+  {
+    "file": "26-lunch.pdf",
+    "expected": "AutoApproved",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Evergreen Catering",
+      "invoiceNumber": "EC-0467",
+      "poNumber": "PO-1013",
+      "invoiceDate": "2026-12-01",
+      "currency": "GBP",
+      "total": 43.50,
+      "lines": [
+        {
+          "itemCode": "LUNCH-PP",
+          "description": "Team lunch, per person",
+          "quantity": 3,
+          "unitPrice": 14.50
+        }
+      ]
+    }
+  },
+  {
+    "file": "27-one-kilo-short.pdf",
+    "expected": "Mismatched",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Evergreen Catering",
+      "invoiceNumber": "EC-0471",
+      "poNumber": "PO-1014",
+      "invoiceDate": "2026-12-08",
+      "currency": "GBP",
+      "total": 357.00,
+      "lines": [
+        {
+          "itemCode": "COFFEE-KG",
+          "description": "Coffee beans, 1 kg",
+          "quantity": 17,
+          "unitPrice": 21.00
+        }
+      ]
+    }
+  },
+  {
+    "file": "28-parcels.pdf",
+    "expected": "AutoApproved",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Fastlane Couriers",
+      "invoiceNumber": "F-7801",
+      "poNumber": "PO-1016",
+      "invoiceDate": "2026-12-21",
+      "currency": "EUR",
+      "total": 133.50,
+      "lines": [
+        {
+          "itemCode": "PARCEL-STD",
+          "description": "Standard parcel delivery",
+          "quantity": 15,
+          "unitPrice": 8.90
+        }
+      ]
+    }
+  },
+  {
+    "file": "29-two-parcels.pdf",
+    "expected": "AutoApproved",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Fastlane Couriers",
+      "invoiceNumber": "F-7805",
+      "poNumber": "PO-1018",
+      "invoiceDate": "2026-12-09",
+      "currency": "EUR",
+      "total": 17.80,
+      "lines": [
+        {
+          "itemCode": "PARCEL-STD",
+          "description": "Standard parcel delivery",
+          "quantity": 2,
+          "unitPrice": 8.90
+        }
+      ]
+    }
+  },
+  {
+    "file": "30-desks-american.pdf",
+    "expected": "NeedsHuman",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Granite Furniture Co",
+      "invoiceNumber": "GF-50271",
+      "poNumber": "PO-1020",
+      "invoiceDate": "2026-11-30",
+      "currency": "EUR",
+      "total": 12296.00,
+      "lines": [
+        {
+          "itemCode": "CHAIR-ERGO",
+          "description": "Ergonomic office chair",
+          "quantity": 4,
+          "unitPrice": 329.00
+        },
+        {
+          "itemCode": "DESK-SIT",
+          "description": "Sit-stand desk",
+          "quantity": 20,
+          "unitPrice": 549.00
+        }
+      ]
+    }
+  },
+  {
+    "file": "31-desks-busy.pdf",
+    "expected": "NeedsHuman",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Granite Furniture Co",
+      "invoiceNumber": "GF-50274",
+      "poNumber": "PO-1021",
+      "invoiceDate": "2026-12-11",
+      "currency": "EUR",
+      "total": 7137.00,
+      "lines": [
+        {
+          "itemCode": "DESK-SIT",
+          "description": "Sit-stand desk",
+          "quantity": 13,
+          "unitPrice": 549.00
+        }
+      ]
+    }
+  },
+  {
+    "file": "32-brochures.pdf",
+    "expected": "AutoApproved",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Harbor Print Works",
+      "invoiceNumber": "HPW/26/352",
+      "poNumber": "PO-1024",
+      "invoiceDate": "2026-11-25",
+      "currency": "INR",
+      "total": 259000.00,
+      "lines": [
+        {
+          "itemCode": "BROCHURE-1K",
+          "description": "Brochures, 1,000 copies",
+          "quantity": 14,
+          "unitPrice": 18500.00
+        }
+      ]
+    }
+  },
+  {
+    "file": "33-freight.pdf",
+    "expected": "NeedsHuman",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Northwind Logistics",
+      "invoiceNumber": "NW-6133",
+      "poNumber": "PO-1026",
+      "invoiceDate": "2026-12-03",
+      "currency": "EUR",
+      "total": 20180.00,
+      "lines": [
+        {
+          "itemCode": "FREIGHT-FTL",
+          "description": "Full truck load, domestic",
+          "quantity": 16,
+          "unitPrice": 1250.00
+        },
+        {
+          "itemCode": "STORAGE-PLT",
+          "description": "Pallet storage, per month",
+          "quantity": 10,
+          "unitPrice": 18.00
+        }
+      ]
+    }
+  },
+  {
+    "file": "34-one-pallet-short.pdf",
+    "expected": "Mismatched",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Northwind Logistics",
+      "invoiceNumber": "NW-6140",
+      "poNumber": "PO-1027",
+      "invoiceDate": "2026-12-18",
+      "currency": "EUR",
+      "total": 10036.00,
+      "lines": [
+        {
+          "itemCode": "FREIGHT-FTL",
+          "description": "Full truck load, domestic",
+          "quantity": 8,
+          "unitPrice": 1250.00
+        },
+        {
+          "itemCode": "STORAGE-PLT",
+          "description": "Pallet storage, per month",
+          "quantity": 2,
+          "unitPrice": 18.00
+        }
+      ]
+    }
+  },
+  {
+    "file": "35-old-vendor.pdf",
+    "expected": "Rejected",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Old Mill Packaging",
+      "invoiceNumber": "OM-0931",
+      "poNumber": "PO-1028",
+      "invoiceDate": "2026-12-05",
+      "currency": "EUR",
+      "total": 448.00,
+      "lines": [
+        {
+          "itemCode": "BOX-M-100",
+          "description": "Medium boxes, pack of 100",
+          "quantity": 7,
+          "unitPrice": 64.00
+        }
+      ]
+    }
+  },
+  {
+    "file": "36-old-vendor-american.pdf",
+    "expected": "Rejected",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Old Mill Packaging",
+      "invoiceNumber": "OM-0934",
+      "poNumber": "PO-1029",
+      "invoiceDate": "2026-12-07",
+      "currency": "EUR",
+      "total": 1088.00,
+      "lines": [
+        {
+          "itemCode": "BOX-M-100",
+          "description": "Medium boxes, pack of 100",
+          "quantity": 17,
+          "unitPrice": 64.00
+        }
+      ]
+    }
+  },
+  {
+    "file": "37-old-vendor-busy.pdf",
+    "expected": "Rejected",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Old Mill Packaging",
+      "invoiceNumber": "OM-0940",
+      "poNumber": "PO-1030",
+      "invoiceDate": "2026-12-10",
+      "currency": "EUR",
+      "total": 1686.00,
+      "lines": [
+        {
+          "itemCode": "BOX-M-100",
+          "description": "Medium boxes, pack of 100",
+          "quantity": 14,
+          "unitPrice": 64.00
+        },
+        {
+          "itemCode": "TAPE-36",
+          "description": "Packing tape, 36 rolls",
+          "quantity": 20,
+          "unitPrice": 39.50
+        }
+      ]
+    }
+  },
+  {
+    "file": "38-first-part.pdf",
+    "expected": "AutoApproved",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Acme Office Supplies",
+      "invoiceNumber": "INV-2222",
+      "poNumber": "PO-1001",
+      "invoiceDate": "2026-12-10",
+      "currency": "EUR",
+      "total": 122.50,
+      "lines": [
+        {
+          "itemCode": "PAPER-A4",
+          "description": "A4 copy paper, box of 5 reams",
+          "quantity": 5,
+          "unitPrice": 24.50
+        }
+      ]
+    }
+  },
+  {
+    "file": "39-cheaper.pdf",
+    "expected": "AutoApproved",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Fastlane Couriers",
+      "invoiceNumber": "F-7810",
+      "poNumber": "PO-1017",
+      "invoiceDate": "2026-12-01",
+      "currency": "EUR",
+      "total": 280.00,
+      "lines": [
+        {
+          "itemCode": "PALLET-EU",
+          "description": "Pallet delivery within EU",
+          "quantity": 2,
+          "unitPrice": 140.00
+        }
+      ]
+    }
+  },
+  {
+    "file": "40-two-percent.pdf",
+    "expected": "AutoApproved",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Acme Office Supplies",
+      "invoiceNumber": "INV-2225",
+      "poNumber": "PO-1003",
+      "invoiceDate": "2026-12-17",
+      "currency": "EUR",
+      "total": 448.20,
+      "lines": [
+        {
+          "itemCode": "PAPER-A4",
+          "description": "A4 copy paper, box of 5 reams",
+          "quantity": 18,
+          "unitPrice": 24.90
+        }
+      ]
+    }
+  },
+  {
+    "file": "41-same-item-twice.pdf",
+    "expected": "AutoApproved",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Brightline IT Hardware",
+      "invoiceNumber": "BL-88510",
+      "poNumber": "PO-1004",
+      "invoiceDate": "2026-12-13",
+      "currency": "EUR",
+      "total": 3596.00,
+      "lines": [
+        {
+          "itemCode": "LAPTOP-14",
+          "description": "14-inch business laptop",
+          "quantity": 2,
+          "unitPrice": 899.00
+        },
+        {
+          "itemCode": "LAPTOP-14",
+          "description": "14-inch business laptop",
+          "quantity": 2,
+          "unitPrice": 899.00
+        }
+      ]
+    }
+  },
+  {
+    "file": "42-order-of-another-vendor.pdf",
+    "expected": "Mismatched",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Acme Office Supplies",
+      "invoiceNumber": "INV-2228",
+      "poNumber": "PO-1004",
+      "invoiceDate": "2026-12-16",
+      "currency": "EUR",
+      "total": 38.25,
+      "lines": [
+        {
+          "itemCode": "PEN-BL-50",
+          "description": "Blue pens, pack of 50",
+          "quantity": 3,
+          "unitPrice": 12.75
+        }
+      ]
+    }
+  },
+  {
+    "file": "43-no-such-order.pdf",
+    "expected": "Mismatched",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Fastlane Couriers",
+      "invoiceNumber": "F-7815",
+      "poNumber": "PO-1099",
+      "invoiceDate": "2026-12-12",
+      "currency": "EUR",
+      "total": 53.40,
+      "lines": [
+        {
+          "itemCode": "PARCEL-STD",
+          "description": "Standard parcel delivery",
+          "quantity": 6,
+          "unitPrice": 8.90
+        }
+      ]
+    }
+  },
+  {
+    "file": "44-wrong-currency.pdf",
+    "expected": "Mismatched",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Cloudpeak Software",
+      "invoiceNumber": "CP-2026-0150",
+      "poNumber": "PO-1007",
+      "invoiceDate": "2026-12-06",
+      "currency": "EUR",
+      "total": 2940.00,
+      "lines": [
+        {
+          "itemCode": "LIC-CRM-1Y",
+          "description": "CRM licence, 1 user, 1 year",
+          "quantity": 7,
+          "unitPrice": 420.00
+        }
+      ]
+    }
+  },
+  {
+    "file": "45-three-percent.pdf",
+    "expected": "Mismatched",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Fastlane Couriers",
+      "invoiceNumber": "F-7820",
+      "poNumber": "PO-1016",
+      "invoiceDate": "2026-12-19",
+      "currency": "EUR",
+      "total": 137.25,
+      "lines": [
+        {
+          "itemCode": "PARCEL-STD",
+          "description": "Standard parcel delivery",
+          "quantity": 15,
+          "unitPrice": 9.15
+        }
+      ]
+    }
+  },
+  {
+    "file": "46-billed-again.pdf",
+    "expected": "Mismatched",
+    "billedBefore": [
+      "20-three-lines.pdf"
+    ],
+    "truth": {
+      "vendorName": "Brightline IT Hardware",
+      "invoiceNumber": "BL-88521",
+      "poNumber": "PO-1006",
+      "invoiceDate": "2026-12-20",
+      "currency": "EUR",
+      "total": 1490.00,
+      "lines": [
+        {
+          "itemCode": "DOCK-USB-C",
+          "description": "USB-C docking station",
+          "quantity": 10,
+          "unitPrice": 149.00
+        }
+      ]
+    }
+  },
+  {
+    "file": "47-no-order-number.pdf",
+    "expected": "NotStored",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Evergreen Catering",
+      "invoiceNumber": "EC-0480",
+      "poNumber": null,
+      "invoiceDate": "2026-12-15",
+      "currency": "GBP",
+      "total": 174.00,
+      "lines": [
+        {
+          "itemCode": "LUNCH-PP",
+          "description": "Team lunch, per person",
+          "quantity": 12,
+          "unitPrice": 14.50
+        }
+      ]
+    }
+  },
+  {
+    "file": "48-no-invoice-date.pdf",
+    "expected": "NotStored",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Acme Office Supplies",
+      "invoiceNumber": "INV-2231",
+      "poNumber": "PO-1003",
+      "invoiceDate": null,
+      "currency": "EUR",
+      "total": 629.30,
+      "lines": [
+        {
+          "itemCode": "TONER-BK",
+          "description": "Black toner cartridge",
+          "quantity": 7,
+          "unitPrice": 89.90
+        }
+      ]
+    }
+  },
+  {
+    "file": "49-digits-swapped.pdf",
+    "expected": "NotStored",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Fastlane Couriers",
+      "invoiceNumber": "F-7826",
+      "poNumber": "PO-1017",
+      "invoiceDate": "2026-12-14",
+      "currency": "EUR",
+      "total": 920.00,
+      "lines": [
+        {
+          "itemCode": "PALLET-EU",
+          "description": "Pallet delivery within EU",
+          "quantity": 2,
+          "unitPrice": 145.00
+        }
+      ]
+    }
+  },
+  {
+    "file": "50-too-old.pdf",
+    "expected": "NotStored",
+    "billedBefore": [],
+    "truth": {
+      "vendorName": "Granite Furniture Co",
+      "invoiceNumber": "GF-48811",
+      "poNumber": "PO-1021",
+      "invoiceDate": "2025-11-30",
+      "currency": "EUR",
+      "total": 1098.00,
+      "lines": [
+        {
+          "itemCode": "DESK-SIT",
+          "description": "Sit-stand desk",
+          "quantity": 2,
+          "unitPrice": 549.00
+        }
+      ]
+    }
+  }
+]

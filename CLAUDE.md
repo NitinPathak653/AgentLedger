@@ -58,6 +58,9 @@ An agent may read, compare and propose payments; only deterministic C# rules
   No other code may call the model directly, or it is not counted and not limited.
 - `Status` says how a run ended, `Outcome` says what happened to the invoice. Never derive one from the other.
 - Run files are the agent's own diary. The proof is the audit log.
+- A change to a prompt, a model or a setting of a model needs two eval runs, before and after, and a `compare`. "Dangerous" must not go up.
+- The answers in `EvalSet.cs`, `judge.json` and `agent.json` are written by a person. Never change an answer only to make a case pass.
+- Examples in a prompt must not come from the test set.
 
 ## Commands
 
@@ -77,3 +80,4 @@ An agent may read, compare and propose payments; only deterministic C# rules
   - Run the agent (API, MCP server and Ollama must run; needs `AGENTLEDGER_KEY`):
   `dotnet run --project src/AgentLedger.Agent -- INV-PO-1016`, or `-- all`, or `-- chat`
   - Show what the agent did today: `dotnet run --project src/AgentLedger.Agent -- runs`
+  - Run the evals: `dotnet run --project tests/AgentLedger.Evals -- reading --label <name>` (slow, needs Ollama), then `-- compare <run> <run>`

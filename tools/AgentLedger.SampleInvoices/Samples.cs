@@ -1,6 +1,6 @@
 namespace AgentLedger.SampleInvoices;
 
-public enum Layout { Classic, German, Letter }
+public enum Layout { Classic, German, Letter, American, Busy }
 
 public record SampleLine(string ItemCode, string Description, int Quantity, decimal UnitPrice);
 

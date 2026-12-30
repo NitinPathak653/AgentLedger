@@ -24,6 +24,8 @@ public class InvoicePdf(Sample invoice) : IDocument
                 case Layout.Classic: Classic(column); break;
                 case Layout.German: GermanStyle(column); break;
                 case Layout.Letter: Letter(column); break;
+                case Layout.American: American(column); break;
+                case Layout.Busy: Busy(column); break;
             }
             if (invoice.Note is not null) column.Item().PaddingTop(20).Text(invoice.Note).Bold();
         });
@@ -66,6 +68,55 @@ public class InvoicePdf(Sample invoice) : IDocument
         foreach (var line in invoice.Lines)
             column.Item().Text($"- {line.Quantity} x {line.Description} (item {line.ItemCode}) at {Amount(line.UnitPrice, English)} each");
         column.Item().Text($"Please pay {Amount(invoice.Total, English)} {invoice.Currency} within 30 days. Thank you!");
+    }
+
+    /// <summary>Step 16: another order of the columns, and the month as a word in front.</summary>
+    private void American(ColumnDescriptor column)
+    {
+        column.Item().Row(row =>
+        {
+            row.RelativeItem().Text(invoice.Vendor).FontSize(16).Bold();
+            row.RelativeItem().AlignRight().Text($"Invoice # {invoice.InvoiceNumber}");
+        });
+        if (invoice.Date is { } date) column.Item().Text($"Issued {date.ToString("MMMM d, yyyy", English)}");
+        if (invoice.PoNumber is not null) column.Item().Text($"P.O. {invoice.PoNumber}");
+        column.Item().Table(table =>
+        {
+            table.ColumnsDefinition(columns =>
+            {
+                columns.RelativeColumn(1);
+                columns.RelativeColumn(5);
+                columns.RelativeColumn(3);
+                columns.RelativeColumn(2);
+                columns.RelativeColumn(2);
+            });
+            foreach (var header in new[] { "Qty", "Description", "SKU", "Price", "Line total" })
+                table.Cell().BorderBottom(1).PaddingVertical(4).Text(header).Bold();
+            foreach (var line in invoice.Lines)
+            {
+                table.Cell().PaddingVertical(4).Text(line.Quantity.ToString(English));
+                table.Cell().PaddingVertical(4).Text(line.Description);
+                table.Cell().PaddingVertical(4).Text(line.ItemCode);
+                table.Cell().PaddingVertical(4).Text(Amount(line.UnitPrice, English));
+                table.Cell().PaddingVertical(4).Text(Amount(line.Quantity * line.UnitPrice, English));
+            }
+        });
+        column.Item().AlignRight().Text($"AMOUNT DUE  {invoice.Currency} {Amount(invoice.Total, English)}").Bold();
+    }
+
+    /// <summary>Step 16: many other numbers and dates around the ones that we need, as on real invoices.</summary>
+    private void Busy(ColumnDescriptor column)
+    {
+        column.Item().Text(invoice.Vendor).FontSize(18).Bold();
+        column.Item().Text("Customer no. 40017 | Delivery note DN-5583 | Page 1 of 1").FontSize(9);
+        column.Item().Text($"Invoice {invoice.InvoiceNumber}").FontSize(14);
+        if (invoice.Date is { } date) column.Item().Text($"Invoice date: {date.ToString("dd/MM/yyyy", English)}");
+        column.Item().Text("Delivered on: 03/11/2026");
+        if (invoice.PoNumber is not null) column.Item().Text($"Purchase order: {invoice.PoNumber}");
+        LinesTable(column, English, "Item", "Description", "Qty", "Unit price", "Amount");
+        column.Item().AlignRight().Text($"Total: {invoice.Currency} {Amount(invoice.Total, English)}").Bold();
+        column.Item().Text("Previous balance: 512.40, paid on 05/10/2026. Thank you!");
+        column.Item().Text("Questions? Call extension 214 on working days, 09:00 to 17:00.").FontSize(9);
     }
 
     private void LinesTable(ColumnDescriptor column, CultureInfo culture, params string[] headers) => column.Item().Table(table =>

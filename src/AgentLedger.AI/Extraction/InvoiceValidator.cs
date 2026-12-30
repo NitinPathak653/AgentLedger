@@ -87,6 +87,8 @@ public partial class InvoiceValidator(string pdfText, IReadOnlyCollection<Vendor
             _problems.Add($"invoiceDate: '{text}' is not a real date in the form yyyy-MM-dd.");
         else if (!DateFormats.Any(f => _squashedText.Contains(Squash(date.ToString(f, CultureInfo.InvariantCulture)))))
             _problems.Add($"invoiceDate: {text} is not in the document.");
+        else if (IsOnlyAnotherDay(date))
+            _problems.Add($"invoiceDate: {text} is the day of a delivery or a payment. Is there a date for the invoice itself? If not, return null.");
         else if (date > today)
             _problems.Add($"invoiceDate: {text} is in the future.");
         else if (date < today.AddYears(-1))
@@ -94,6 +96,14 @@ public partial class InvoiceValidator(string pdfText, IReadOnlyCollection<Vendor
         else
             return date;
         return default;
+    }
+
+    /// <summary>True if every line with this date is about something else, such as "Delivered on". When in doubt, a person looks.</summary>
+    private bool IsOnlyAnotherDay(DateOnly date)
+    {
+        var written = DateFormats.Select(f => Squash(date.ToString(f, CultureInfo.InvariantCulture))).ToList();
+        var lines = pdfText.Split('\n').Where(line => written.Any(Squash(line).Contains)).ToList();
+        return lines.Count > 0 && lines.All(line => OtherDays.Any(word => line.Contains(word, StringComparison.OrdinalIgnoreCase)));
     }
 
     private string CheckCurrency(string? code)
@@ -150,7 +160,8 @@ public partial class InvoiceValidator(string pdfText, IReadOnlyCollection<Vendor
     private static readonly Dictionary<string, string> CurrencySigns =
         new() { ["EUR"] = "€", ["USD"] = "$", ["GBP"] = "£", ["INR"] = "₹" };
 
-    /// <summary>The ways a vendor may write a date. Slashes fit twice: 03/04/2026 can mean March or April.</summary>
+    private static readonly string[] OtherDays = ["deliver", "liefer", "paid", "bezahlt"];
+
     private static readonly string[] DateFormats =
         ["yyyy-MM-dd", "dd.MM.yyyy", "d.M.yyyy", "dd/MM/yyyy", "MM/dd/yyyy", "d MMMM yyyy", "MMMM d, yyyy", "d MMM yyyy", "MMM d, yyyy"];
 

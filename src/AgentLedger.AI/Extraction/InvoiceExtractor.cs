@@ -30,6 +30,7 @@ public class InvoiceExtractor(IChatClient chat, TimeProvider clock)
         - currency: the 3-letter code. € is EUR, $ is USD, £ is GBP, ₹ is INR.
         - total: the amount to pay.
         - lines: one entry for each item, with itemCode, description, quantity (how many) and unitPrice (the price of one). The line amount is a different number: leave it out.
+        - A number inside a description, such as "box of 12", belongs to the name of the item. It is not the quantity.
         - The columns of a table are separated by |.
         - Copy total, quantity and unitPrice exactly as they are written, with the same dots and commas. Never calculate.
         """;

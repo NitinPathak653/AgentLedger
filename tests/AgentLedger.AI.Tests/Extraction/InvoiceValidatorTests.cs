@@ -63,6 +63,16 @@ public class InvoiceValidatorTests
     public void An_invented_date_is_not_in_the_document() =>
         AssertProblem("invoiceDate: 2026-12-10 is not in the document", Check(Correct with { InvoiceDate = "2026-12-10" }));
 
+    [Theory]
+    [InlineData("Delivered on: 04.12.2026")]
+    [InlineData("Previous balance: 512.40, paid on 04/12/2026")]
+    public void The_day_of_a_delivery_or_a_payment_is_not_the_invoice_date(string line) =>
+        AssertProblem("invoiceDate: 2026-12-04 is the day of a delivery", Check(Correct with { InvoiceDate = "2026-12-04" }, $"{Text}\n{line}"));
+
+    [Fact]
+    public void An_invoice_from_the_day_of_the_delivery_is_fine() =>
+        Assert.Empty(Check(Correct with { InvoiceDate = "2026-12-04" }, $"{Text}\nDelivered on: 04.12.2026\nInvoice date: 04.12.2026").Problems);
+
     [Fact]
     public void The_same_amount_without_its_thousands_separator_is_fine() =>
         Assert.Empty(Check(Correct with { Total = "1070.30" }).Problems);

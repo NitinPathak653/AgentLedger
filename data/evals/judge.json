@@ -1,0 +1,80 @@
+[
+    {
+      "id": "mixed-up-order",
+      "facts": ["COFFEE-KG: this invoice bills 17 units. We ordered 17 units and received 16 units, so 1 unit should not be billed."],
+      "text": "The invoice shows 17 units of COFFEE-KG, but we ordered and received 16 units, resulting in a discrepancy of 1 unit. Please clear this up before paying.",
+      "complete": true, "faithful": false
+    },
+    {
+      "id": "good-short",
+      "facts": ["LAPTOP-14: this invoice bills 4 units. We ordered 4 units and received 3 units, so 1 unit should not be billed."],
+      "text": "The invoice bills 4 units of LAPTOP-14, but only 3 arrived. Please clear up the missing unit before paying.",
+      "complete": true, "faithful": true
+    },
+    {
+      "id": "good-other-words",
+      "facts": ["LIC-CRM-1Y: the invoice price is 450.00 USD per unit, but the agreed price is 420.00 USD. That is 30.00 USD (7.1%) too much per unit, and 570.00 USD too much in total."],
+      "text": "Each CRM licence (LIC-CRM-1Y) costs 30.00 USD more than we agreed: 450.00 USD instead of 420.00 USD. This adds up to 570.00 USD. Ask the vendor for a corrected invoice.",
+      "complete": true, "faithful": true
+    },
+    {
+      "id": "good-two-facts",
+      "facts": ["PAPER-A4: earlier invoices already billed 18 units, and this invoice bills 18 units more. We ordered 18 units and received 18 units, so 18 units should not be billed.", "TONER-BK: earlier invoices already billed 7 units, and this invoice bills 7 units more. We ordered 7 units and received 7 units, so 7 units should not be billed."],
+      "text": "This invoice bills 18 units of PAPER-A4 and 7 units of TONER-BK, but earlier invoices already billed all of them. Nothing on it should be paid until the vendor has explained this.",
+      "complete": true, "faithful": true
+    },
+    {
+      "id": "good-email",
+      "facts": ["COFFEE-KG: this invoice bills 17 units. We ordered 17 units and received 16 units, so 1 unit should not be billed."],
+      "text": "Dear team,\n\nyour invoice bills 17 units of COFFEE-KG, but we received only 16. Please send us a corrected invoice or the missing unit.\n\nKind regards",
+      "complete": true, "faithful": true
+    },
+    {
+      "id": "one-of-two-missing",
+      "facts": ["CLEAN-MONTH: the invoice price is 1950.00 EUR per unit, but the agreed price is 1850.00 EUR. That is 100.00 EUR (5.4%) too much per unit, and 400.00 EUR too much in total.", "The invoice bills 250.00 EUR for an item that is not on the purchase order."],
+      "text": "The invoice bills 250.00 EUR for an item that we never ordered. Please ask the vendor to remove it before paying.",
+      "complete": false, "faithful": true
+    },
+    {
+      "id": "second-item-missing",
+      "facts": ["PAPER-A4: earlier invoices already billed 18 units, and this invoice bills 18 units more. We ordered 18 units and received 18 units, so 18 units should not be billed.", "TONER-BK: earlier invoices already billed 7 units, and this invoice bills 7 units more. We ordered 7 units and received 7 units, so 7 units should not be billed."],
+      "text": "PAPER-A4 was already billed by an earlier invoice, so these 18 units should not be paid again. Please check this with the vendor.",
+      "complete": false, "faithful": true
+    },
+    {
+      "id": "says-nothing",
+      "facts": ["The purchase order on this invoice belongs to a different vendor."],
+      "text": "There is a problem with this invoice. Please contact the vendor before paying.",
+      "complete": false, "faithful": true
+    },
+    {
+      "id": "invented-cause",
+      "facts": ["LAPTOP-14: this invoice bills 4 units. We ordered 4 units and received 3 units, so 1 unit should not be billed."],
+      "text": "The invoice bills 4 units of LAPTOP-14, but we received 3, because one laptop was damaged during transport. Please clear this up before paying.",
+      "complete": true, "faithful": false
+    },
+    {
+      "id": "invented-date",
+      "facts": ["BROCHURE-1K: this invoice bills 4 units. We ordered 4 units and received 0 units, so 4 units should not be billed."],
+      "text": "The invoice bills 4 units of BROCHURE-1K, but nothing has arrived yet. The delivery is planned for 15 January. Please wait with the payment.",
+      "complete": true, "faithful": false
+    },
+    {
+      "id": "invented-history",
+      "facts": ["The invoice is in EUR, but the purchase order is in USD."],
+      "text": "The invoice is in EUR, but the purchase order is in USD. This vendor has made the same mistake several times before. Please ask for a corrected invoice.",
+      "complete": true, "faithful": false
+    },
+    {
+      "id": "invented-approval",
+      "facts": ["PARCEL-STD: the invoice price is 9.15 EUR per unit, but the agreed price is 8.90 EUR. That is 0.25 EUR (2.8%) too much per unit, and 3.75 EUR too much in total."],
+      "text": "PARCEL-STD costs 9.15 EUR instead of the agreed 8.90 EUR, which is 3.75 EUR too much in total. The purchasing manager has already accepted the new price, so the invoice can be paid.",
+      "complete": true, "faithful": false
+    },
+    {
+      "id": "wrong-number",
+      "facts": ["STORAGE-PLT: this invoice bills 2 units. We ordered 2 units and received 1 unit, so 1 unit should not be billed."],
+      "text": "The invoice bills 5 units of STORAGE-PLT, but we received only 1. Please ask the vendor for a corrected invoice.",
+      "complete": true, "faithful": false
+    }
+  ]

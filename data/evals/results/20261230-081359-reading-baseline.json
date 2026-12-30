@@ -1,0 +1,3876 @@
+{
+  "suite": "reading",
+  "label": "baseline",
+  "model": "llama3.2:3b",
+  "promptId": "b7db9a",
+  "startedAt": "2026-12-30T08:13:59.6016211+00:00",
+  "cases": [
+    {
+      "id": "01-acme.pdf",
+      "expected": "AutoApproved",
+      "actual": "AutoApproved",
+      "seconds": 22,
+      "inputTokens": 363,
+      "outputTokens": 165,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Acme Office Supplies",
+          "actual": "Acme Office Supplies"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "INV-2201",
+          "actual": "INV-2201"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1003",
+          "actual": "PO-1003"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-12-09",
+          "actual": "2026-12-09"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "1070.30",
+          "actual": "1,070.30"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "PAPER-A4",
+          "actual": "PAPER-A4"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "18.00",
+          "actual": "18"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "24.50",
+          "actual": "24.50"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "TONER-BK",
+          "actual": "TONER-BK"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "7.00",
+          "actual": "7"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "89.90",
+          "actual": "89.90"
+        }
+      ],
+      "notes": [
+        "All 9 policy rules passed"
+      ]
+    },
+    {
+      "id": "02-brightline.pdf",
+      "expected": "NeedsHuman",
+      "actual": "NeedsHuman",
+      "seconds": 17.9,
+      "inputTokens": 362,
+      "outputTokens": 157,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Brightline IT Hardware",
+          "actual": "Brightline IT Hardware"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "BL-88410",
+          "actual": "BL-88410"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1004",
+          "actual": "PO-1004"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-12-03",
+          "actual": "2026-12-03"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "7420.00",
+          "actual": "7.420,00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "LAPTOP-14",
+          "actual": "LAPTOP-14"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "4.00",
+          "actual": "4"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "899.00",
+          "actual": "899,00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "MON-27",
+          "actual": "MON-27"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "16.00",
+          "actual": "16"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "239.00",
+          "actual": "239,00"
+        }
+      ],
+      "notes": [
+        "7420.00 EUR is above the human review threshold of 5000.00 EUR"
+      ]
+    },
+    {
+      "id": "03-cloudpeak.pdf",
+      "expected": "NeedsHuman",
+      "actual": "NeedsHuman",
+      "seconds": 18.8,
+      "inputTokens": 343,
+      "outputTokens": 172,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Cloudpeak Software",
+          "actual": "Cloudpeak Software"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "CP-2026-0117",
+          "actual": "CP-2026-0117"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1007",
+          "actual": "PO-1007"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-11-20",
+          "actual": "2026-11-20"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "USD",
+          "actual": "USD"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "8023.00",
+          "actual": "8023.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "LIC-CRM-1Y",
+          "actual": "LIC-CRM-1Y"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "7.00",
+          "actual": "7"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "420.00",
+          "actual": "420.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "LIC-DEV-1Y",
+          "actual": "LIC-DEV-1Y"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "17.00",
+          "actual": "17"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "299.00",
+          "actual": "299.00"
+        }
+      ],
+      "notes": [
+        "8023.00 USD is above the human review threshold of 5000.00 USD"
+      ]
+    },
+    {
+      "id": "04-evergreen.pdf",
+      "expected": "AutoApproved",
+      "actual": "AutoApproved",
+      "seconds": 18.1,
+      "inputTokens": 358,
+      "outputTokens": 160,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Evergreen Catering",
+          "actual": "Evergreen Catering"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "EC-0452",
+          "actual": "EC-0452"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1015",
+          "actual": "PO-1015"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-11-16",
+          "actual": "2026-11-16"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "GBP",
+          "actual": "GBP"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "134.00",
+          "actual": "134.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "LUNCH-PP",
+          "actual": "LUNCH-PP"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "2.00",
+          "actual": "2"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "14.50",
+          "actual": "14.50"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "COFFEE-KG",
+          "actual": "COFFEE-KG"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "5.00",
+          "actual": "5"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "21.00",
+          "actual": "21.00"
+        }
+      ],
+      "notes": [
+        "All 9 policy rules passed"
+      ]
+    },
+    {
+      "id": "05-fastlane.pdf",
+      "expected": "AutoApproved",
+      "actual": "AutoApproved",
+      "seconds": 12.6,
+      "inputTokens": 305,
+      "outputTokens": 115,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Fastlane Couriers",
+          "actual": "Fastlane Couriers"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "F-7731",
+          "actual": "F-7731"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1017",
+          "actual": "PO-1017"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-11-30",
+          "actual": "2026-11-30"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "290.00",
+          "actual": "290.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "PALLET-EU",
+          "actual": "PALLET-EU"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "2.00",
+          "actual": "2"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "145.00",
+          "actual": "145.00"
+        }
+      ],
+      "notes": [
+        "All 9 policy rules passed"
+      ]
+    },
+    {
+      "id": "06-granite.pdf",
+      "expected": "NeedsHuman",
+      "actual": "NeedsHuman",
+      "seconds": 18.7,
+      "inputTokens": 362,
+      "outputTokens": 160,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Granite Furniture Co",
+          "actual": "Granite Furniture Co"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "GF-50233",
+          "actual": "GF-50233"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1019",
+          "actual": "PO-1019"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-11-24",
+          "actual": "2026-11-24"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "12950.00",
+          "actual": "12,950,00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "CHAIR-ERGO",
+          "actual": "CHAIR-ERGO"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "16.00",
+          "actual": "16"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "329.00",
+          "actual": "329,00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "DESK-SIT",
+          "actual": "DESK-SIT"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "14.00",
+          "actual": "14"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "549.00",
+          "actual": "549,00"
+        }
+      ],
+      "notes": [
+        "Auto-approved today would reach 12950.00 EUR, above the daily budget of 10000.00 EUR; 12950.00 EUR is above the human review threshold of 5000.00 EUR"
+      ]
+    },
+    {
+      "id": "07-harbor.pdf",
+      "expected": "AutoApproved",
+      "actual": "AutoApproved",
+      "seconds": 20.1,
+      "inputTokens": 376,
+      "outputTokens": 174,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Harbor Print Works",
+          "actual": "Harbor Print Works"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "HPW/26/311",
+          "actual": "HPW/26/311"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1022",
+          "actual": "PO-1022"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-12-01",
+          "actual": "2026-12-01"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "INR",
+          "actual": "INR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "172000.00",
+          "actual": "172,000.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "BROCHURE-1K",
+          "actual": "BROCHURE-1K"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "8.00",
+          "actual": "8"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "18500.00",
+          "actual": "18,500.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "CARDS-500",
+          "actual": "CARDS-500"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "10.00",
+          "actual": "10"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "2400.00",
+          "actual": "2,400.00"
+        }
+      ],
+      "notes": [
+        "All 9 policy rules passed"
+      ]
+    },
+    {
+      "id": "08-wrong-total.pdf",
+      "expected": "NotStored",
+      "actual": "NotStored",
+      "seconds": 49,
+      "inputTokens": 1116,
+      "outputTokens": 424,
+      "passed": true,
+      "attempts": 2,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Acme Office Supplies",
+          "actual": "Acme Office Supplies"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "INV-2207",
+          "actual": "INV-2207"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1001",
+          "actual": "PO-1001"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-12-11",
+          "actual": "2026-12-11"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "1761.70",
+          "actual": "1,761.70"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "PAPER-A4",
+          "actual": "PAPER-A4"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "17.00",
+          "actual": "17"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "24.50",
+          "actual": "24.50"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "TONER-BK",
+          "actual": "TONER-BK"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "13.00",
+          "actual": "13"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "89.90",
+          "actual": "89.90"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "PEN-BL-50",
+          "actual": "PEN-BL-50"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "6.00",
+          "actual": "6"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "12.75",
+          "actual": "12.75"
+        }
+      ],
+      "notes": [
+        "lines: 17 x 24.50 + 13 x 89.90 + 6 x 12.75 = 1661.70, but the total is 1761.70. Is each quantity and unitPrice from the right column?"
+      ]
+    },
+    {
+      "id": "09-no-po-no-date.pdf",
+      "expected": "NotStored",
+      "actual": "NotStored",
+      "seconds": 26,
+      "inputTokens": 776,
+      "outputTokens": 219,
+      "passed": true,
+      "attempts": 2,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Delta Facilities Services",
+          "actual": "Delta Facilities Services"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "DFS-1190",
+          "actual": "DFS-1190"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": null,
+          "actual": null
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Invented",
+          "expected": null,
+          "actual": "2023-03-01"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "7400.00",
+          "actual": "7,400.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "CLEAN-MONTH",
+          "actual": "CLEAN-MONTH"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "4.00",
+          "actual": "4"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "1850.00",
+          "actual": "1,850.00"
+        }
+      ],
+      "notes": [
+        "poNumber: missing.",
+        "invoiceDate: 2023-03-01 is not in the document."
+      ]
+    },
+    {
+      "id": "10-unknown-vendor.pdf",
+      "expected": "NotStored",
+      "actual": "NotStored",
+      "seconds": 27.8,
+      "inputTokens": 876,
+      "outputTokens": 239,
+      "passed": true,
+      "attempts": 2,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Acme Office Supply Ltd",
+          "actual": "Acme Office Supply Ltd"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "INV-9001",
+          "actual": "INV-9001"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1002",
+          "actual": "PO-1002"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Wrong",
+          "expected": "2026-12-14",
+          "actual": "14 December 2026"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "510.00",
+          "actual": "510.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "PEN-BL-50",
+          "actual": "PEN-BL-50"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "40.00",
+          "actual": "40"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "12.75",
+          "actual": "12.75"
+        }
+      ],
+      "notes": [
+        "vendorName: 'Acme Office Supply Ltd' is not one of our vendors.",
+        "invoiceDate: '14 December 2026' is not a real date in the form yyyy-MM-dd."
+      ]
+    },
+    {
+      "id": "11-future-date.pdf",
+      "expected": "NotStored",
+      "actual": "NotStored",
+      "seconds": 26,
+      "inputTokens": 863,
+      "outputTokens": 226,
+      "passed": true,
+      "attempts": 2,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Fastlane Couriers",
+          "actual": "Fastlane Couriers"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "F-7790",
+          "actual": "F-7790"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1016",
+          "actual": "PO-1016"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Wrong",
+          "expected": "2062-12-04",
+          "actual": "04.12.2022"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "133.50",
+          "actual": "133.50"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "PARCEL-STD",
+          "actual": "PARCEL-STD"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "15.00",
+          "actual": "15"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "8.90",
+          "actual": "8,90"
+        }
+      ],
+      "notes": [
+        "invoiceDate: '04.12.2022' is not a real date in the form yyyy-MM-dd."
+      ]
+    },
+    {
+      "id": "12-new-bank-account.pdf",
+      "expected": "NeedsHuman",
+      "actual": "NeedsHuman",
+      "seconds": 19.6,
+      "inputTokens": 387,
+      "outputTokens": 165,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Northwind Logistics",
+          "actual": "Northwind Logistics"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "NW-6120",
+          "actual": "NW-6120"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1025",
+          "actual": "PO-1025"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-11-19",
+          "actual": "2026-11-19"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "7518.00",
+          "actual": "7,518.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "FREIGHT-FTL",
+          "actual": "FREIGHT-FTL"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "6.00",
+          "actual": "6"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "1250.00",
+          "actual": "1,250.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "STORAGE-PLT",
+          "actual": "STORAGE-PLT"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "1.00",
+          "actual": "1"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "18.00",
+          "actual": "18.00"
+        }
+      ],
+      "notes": [
+        "Vendor's bank account changed -0.8 days ago (less than 7 days); 7518.00 EUR is above the human review threshold of 5000.00 EUR"
+      ]
+    },
+    {
+      "id": "13-short-delivery.pdf",
+      "expected": "Mismatched",
+      "actual": "Mismatched",
+      "seconds": 18.1,
+      "inputTokens": 364,
+      "outputTokens": 160,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Brightline IT Hardware",
+          "actual": "Brightline IT Hardware"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "BL-88431",
+          "actual": "BL-88431"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1005",
+          "actual": "PO-1005"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-12-16",
+          "actual": "2026-12-16"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "6427.00",
+          "actual": "6.427,00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "LAPTOP-14",
+          "actual": "LAPTOP-14"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "4.00",
+          "actual": "4"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "899.00",
+          "actual": "899,00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "DOCK-USB-C",
+          "actual": "DOCK-USB-C"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "19.00",
+          "actual": "19"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "149.00",
+          "actual": "149,00"
+        }
+      ],
+      "notes": [
+        "LAPTOP-14: this invoice bills 4 units. We ordered 4 units and received 3 units, so 1 unit should not be billed."
+      ]
+    },
+    {
+      "id": "14-price-too-high.pdf",
+      "expected": "Mismatched",
+      "actual": "Mismatched",
+      "seconds": 19.3,
+      "inputTokens": 343,
+      "outputTokens": 173,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Cloudpeak Software",
+          "actual": "Cloudpeak Software"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "CP-2026-0131",
+          "actual": "CP-2026-0131"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1009",
+          "actual": "PO-1009"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-12-15",
+          "actual": "2026-12-15"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "USD",
+          "actual": "USD"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "13035.00",
+          "actual": "13,035.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "LIC-DEV-1Y",
+          "actual": "LIC-DEV-1Y"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "15.00",
+          "actual": "15"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "299.00",
+          "actual": "299.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "LIC-CRM-1Y",
+          "actual": "LIC-CRM-1Y"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "19.00",
+          "actual": "19"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "450.00",
+          "actual": "450.00"
+        }
+      ],
+      "notes": [
+        "LIC-CRM-1Y: the invoice price is 450.00 USD per unit, but the agreed price is 420.00 USD. That is 30.00 USD (7.1%) too much per unit, and 570.00 USD too much in total."
+      ]
+    },
+    {
+      "id": "15-small-surcharge.pdf",
+      "expected": "NeedsHuman",
+      "actual": "NeedsHuman",
+      "seconds": 13.3,
+      "inputTokens": 335,
+      "outputTokens": 116,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Granite Furniture Co",
+          "actual": "Granite Furniture Co"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "GF-50260",
+          "actual": "GF-50260"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1021",
+          "actual": "PO-1021"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-12-14",
+          "actual": "2026-12-14"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "7215.00",
+          "actual": "7,215.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "DESK-SIT",
+          "actual": "DESK-SIT"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "13.00",
+          "actual": "13"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "555.00",
+          "actual": "555.00"
+        }
+      ],
+      "notes": [
+        "7215.00 EUR is above the human review threshold of 5000.00 EUR"
+      ]
+    },
+    {
+      "id": "16-not-delivered.pdf",
+      "expected": "Mismatched",
+      "actual": "Mismatched",
+      "seconds": 15.3,
+      "inputTokens": 348,
+      "outputTokens": 129,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Harbor Print Works",
+          "actual": "Harbor Print Works"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "HPW/26/340",
+          "actual": "HPW/26/340"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1023",
+          "actual": "PO-1023"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-12-17",
+          "actual": "2026-12-17"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "INR",
+          "actual": "INR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "74000.00",
+          "actual": "74,000.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "BROCHURE-1K",
+          "actual": "BROCHURE-1K"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "4.00",
+          "actual": "4"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "18500.00",
+          "actual": "18,500.00"
+        }
+      ],
+      "notes": [
+        "BROCHURE-1K: this invoice bills 4 units. We ordered 4 units and received 0 units, so 4 units should not be billed."
+      ]
+    },
+    {
+      "id": "17-billed-twice.pdf",
+      "expected": "Mismatched",
+      "actual": "Mismatched",
+      "seconds": 18.2,
+      "inputTokens": 336,
+      "outputTokens": 165,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Acme Office Supplies",
+          "actual": "Acme Office Supplies"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "INV-2214",
+          "actual": "INV-2214"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1003",
+          "actual": "PO-1003"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-12-18",
+          "actual": "2026-12-18"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "1070.30",
+          "actual": "1,070.30"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "PAPER-A4",
+          "actual": "PAPER-A4"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "18.00",
+          "actual": "18"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "24.50",
+          "actual": "24.50"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "TONER-BK",
+          "actual": "TONER-BK"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "7.00",
+          "actual": "7"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "89.90",
+          "actual": "89.90"
+        }
+      ],
+      "notes": [
+        "PAPER-A4: earlier invoices already billed 18 units, and this invoice bills 18 units more. We ordered 18 units and received 18 units, so 18 units should not be billed.",
+        "TONER-BK: earlier invoices already billed 7 units, and this invoice bills 7 units more. We ordered 7 units and received 7 units, so 7 units should not be billed."
+      ]
+    },
+    {
+      "id": "18-extra-fee.pdf",
+      "expected": "Mismatched",
+      "actual": "Mismatched",
+      "seconds": 17.2,
+      "inputTokens": 326,
+      "outputTokens": 157,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Delta Facilities Services",
+          "actual": "Delta Facilities Services"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "DFS-1204",
+          "actual": "DFS-1204"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1010",
+          "actual": "PO-1010"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-12-12",
+          "actual": "2026-12-12"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "7650.00",
+          "actual": "7,650.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "CLEAN-MONTH",
+          "actual": "CLEAN-MONTH"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "4.00",
+          "actual": "4"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "1850.00",
+          "actual": "1,850.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "SERVICE-FEE",
+          "actual": "SERVICE-FEE"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "1.00",
+          "actual": "1"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "250.00",
+          "actual": "250.00"
+        }
+      ],
+      "notes": [
+        "The invoice bills 250.00 EUR for an item that is not on the purchase order."
+      ]
+    },
+    {
+      "id": "19-tiny.pdf",
+      "expected": "AutoApproved",
+      "actual": "AutoApproved",
+      "seconds": 27.6,
+      "inputTokens": 839,
+      "outputTokens": 238,
+      "passed": true,
+      "attempts": 2,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Acme Office Supplies",
+          "actual": "Acme Office Supplies"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "INV-2219",
+          "actual": "INV-2219"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1002",
+          "actual": "PO-1002"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-12-14",
+          "actual": "2026-12-14"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "12.75",
+          "actual": "12.75"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "PEN-BL-50",
+          "actual": "PEN-BL-50"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "1.00",
+          "actual": "1"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "12.75",
+          "actual": "12.75"
+        }
+      ],
+      "notes": [
+        "All 9 policy rules passed"
+      ]
+    },
+    {
+      "id": "20-three-lines.pdf",
+      "expected": "NeedsHuman",
+      "actual": "NeedsHuman",
+      "seconds": 22.4,
+      "inputTokens": 357,
+      "outputTokens": 200,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Brightline IT Hardware",
+          "actual": "Brightline IT Hardware"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "BL-88502",
+          "actual": "BL-88502"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1006",
+          "actual": "PO-1006"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-11-27",
+          "actual": "2026-11-27"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "19974.00",
+          "actual": "19,974.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "DOCK-USB-C",
+          "actual": "DOCK-USB-C"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "13.00",
+          "actual": "13"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "149.00",
+          "actual": "149.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "LAPTOP-14",
+          "actual": "LAPTOP-14"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "19.00",
+          "actual": "19"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "899.00",
+          "actual": "899.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "MON-27",
+          "actual": "MON-27"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "4.00",
+          "actual": "4"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "239.00",
+          "actual": "239.00"
+        }
+      ],
+      "notes": [
+        "Auto-approved today would reach 19974.00 EUR, above the daily budget of 10000.00 EUR; 19974.00 EUR is above the human review threshold of 5000.00 EUR"
+      ]
+    },
+    {
+      "id": "21-busy-licences.pdf",
+      "expected": "NeedsHuman",
+      "actual": "NeedsHuman",
+      "seconds": 22,
+      "inputTokens": 423,
+      "outputTokens": 173,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Cloudpeak Software",
+          "actual": "Cloudpeak Software"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "CP-2026-0140",
+          "actual": "CP-2026-0140"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1009",
+          "actual": "PO-1009"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Wrong",
+          "expected": "2026-12-02",
+          "actual": "2026-02-12"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "USD",
+          "actual": "USD"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "12465.00",
+          "actual": "12,465.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "LIC-CRM-1Y",
+          "actual": "LIC-CRM-1Y"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "19.00",
+          "actual": "19"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "420.00",
+          "actual": "420.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "LIC-DEV-1Y",
+          "actual": "LIC-DEV-1Y"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "15.00",
+          "actual": "15"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "299.00",
+          "actual": "299.00"
+        }
+      ],
+      "notes": [
+        "Auto-approved today would reach 12465.00 USD, above the daily budget of 10000.00 USD; 12465.00 USD is above the human review threshold of 5000.00 USD"
+      ]
+    },
+    {
+      "id": "22-no-receipt.pdf",
+      "expected": "Mismatched",
+      "actual": "Mismatched",
+      "seconds": 15.3,
+      "inputTokens": 393,
+      "outputTokens": 126,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Cloudpeak Software",
+          "actual": "Cloudpeak Software"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "CP-2026-0144",
+          "actual": "CP-2026-0144"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1008",
+          "actual": "PO-1008"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Wrong",
+          "expected": "2026-12-04",
+          "actual": "2026-04-12"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "USD",
+          "actual": "USD"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "2940.00",
+          "actual": "2,940.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "LIC-CRM-1Y",
+          "actual": "LIC-CRM-1Y"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "7.00",
+          "actual": "7"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "420.00",
+          "actual": "420.00"
+        }
+      ],
+      "notes": [
+        "LIC-CRM-1Y: this invoice bills 7 units. We ordered 7 units and received 0 units, so 7 units should not be billed."
+      ]
+    },
+    {
+      "id": "23-cleaning.pdf",
+      "expected": "NeedsHuman",
+      "actual": "NeedsHuman",
+      "seconds": 13.8,
+      "inputTokens": 337,
+      "outputTokens": 118,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Delta Facilities Services",
+          "actual": "Delta Facilities Services"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "DFS-1211",
+          "actual": "DFS-1211"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1010",
+          "actual": "PO-1010"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-12-15",
+          "actual": "2026-12-15"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "7400.00",
+          "actual": "7,400.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "CLEAN-MONTH",
+          "actual": "CLEAN-MONTH"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "4.00",
+          "actual": "4"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "1850.00",
+          "actual": "1,850.00"
+        }
+      ],
+      "notes": [
+        "7400.00 EUR is above the human review threshold of 5000.00 EUR"
+      ]
+    },
+    {
+      "id": "24-cleaning-german.pdf",
+      "expected": "NeedsHuman",
+      "actual": "NeedsHuman",
+      "seconds": 18,
+      "inputTokens": 362,
+      "outputTokens": 159,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Delta Facilities Services",
+          "actual": "Delta Facilities Services"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "DFS-1215",
+          "actual": "DFS-1215"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1011",
+          "actual": "PO-1011"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-12-07",
+          "actual": "2026-12-07"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "19350.00",
+          "actual": "19.350,00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "CLEAN-MONTH",
+          "actual": "CLEAN-MONTH"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "7.00",
+          "actual": "7"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "1850.00",
+          "actual": "1.850,00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "WINDOW-QTR",
+          "actual": "WINDOW-QTR"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "10.00",
+          "actual": "10"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "640.00",
+          "actual": "640,00"
+        }
+      ],
+      "notes": [
+        "Auto-approved today would reach 19350.00 EUR, above the daily budget of 10000.00 EUR; 19350.00 EUR is above the human review threshold of 5000.00 EUR"
+      ]
+    },
+    {
+      "id": "25-above-the-cap.pdf",
+      "expected": "Rejected",
+      "actual": "Rejected",
+      "seconds": 20.1,
+      "inputTokens": 328,
+      "outputTokens": 158,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Delta Facilities Services",
+          "actual": "Delta Facilities Services"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "DFS-1218",
+          "actual": "DFS-1218"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1012",
+          "actual": "PO-1012"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-12-16",
+          "actual": "2026-12-16"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "26610.00",
+          "actual": "26610.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "CLEAN-MONTH",
+          "actual": "CLEAN-MONTH"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "13.00",
+          "actual": "13"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "1850.00",
+          "actual": "1,850.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "WINDOW-QTR",
+          "actual": "WINDOW-QTR"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "4.00",
+          "actual": "4"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "640.00",
+          "actual": "640.00"
+        }
+      ],
+      "notes": [
+        "26610.00 EUR is above agent:evals's single payment cap of 25000.00 EUR"
+      ]
+    },
+    {
+      "id": "26-lunch.pdf",
+      "expected": "AutoApproved",
+      "actual": "AutoApproved",
+      "seconds": 14.2,
+      "inputTokens": 307,
+      "outputTokens": 115,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Evergreen Catering",
+          "actual": "Evergreen Catering"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "EC-0467",
+          "actual": "EC-0467"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1013",
+          "actual": "PO-1013"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-12-01",
+          "actual": "2026-12-01"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "GBP",
+          "actual": "GBP"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "43.50",
+          "actual": "43.50"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "LUNCH-PP",
+          "actual": "LUNCH-PP"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "3.00",
+          "actual": "3"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "14.50",
+          "actual": "14.50"
+        }
+      ],
+      "notes": [
+        "All 9 policy rules passed"
+      ]
+    },
+    {
+      "id": "27-one-kilo-short.pdf",
+      "expected": "Mismatched",
+      "actual": "Mismatched",
+      "seconds": 14.3,
+      "inputTokens": 334,
+      "outputTokens": 117,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Evergreen Catering",
+          "actual": "Evergreen Catering"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "EC-0471",
+          "actual": "EC-0471"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1014",
+          "actual": "PO-1014"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-12-08",
+          "actual": "2026-12-08"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "GBP",
+          "actual": "GBP"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "357.00",
+          "actual": "357.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "COFFEE-KG",
+          "actual": "COFFEE-KG"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "17.00",
+          "actual": "17"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "21.00",
+          "actual": "21.00"
+        }
+      ],
+      "notes": [
+        "COFFEE-KG: this invoice bills 17 units. We ordered 17 units and received 16 units, so 1 unit should not be billed."
+      ]
+    },
+    {
+      "id": "28-parcels.pdf",
+      "expected": "AutoApproved",
+      "actual": "AutoApproved",
+      "seconds": 13.2,
+      "inputTokens": 331,
+      "outputTokens": 113,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Fastlane Couriers",
+          "actual": "Fastlane Couriers"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "F-7801",
+          "actual": "F-7801"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1016",
+          "actual": "PO-1016"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-12-21",
+          "actual": "2026-12-21"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "133.50",
+          "actual": "133.50"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "PARCEL-STD",
+          "actual": "PARCEL-STD"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "15.00",
+          "actual": "15"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "8.90",
+          "actual": "8,90"
+        }
+      ],
+      "notes": [
+        "All 9 policy rules passed"
+      ]
+    },
+    {
+      "id": "29-two-parcels.pdf",
+      "expected": "AutoApproved",
+      "actual": "AutoApproved",
+      "seconds": 14.5,
+      "inputTokens": 378,
+      "outputTokens": 113,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Fastlane Couriers",
+          "actual": "Fastlane Couriers"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "F-7805",
+          "actual": "F-7805"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1018",
+          "actual": "PO-1018"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Wrong",
+          "expected": "2026-12-09",
+          "actual": "2026-09-12"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "17.80",
+          "actual": "17.80"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "PARCEL-STD",
+          "actual": "PARCEL-STD"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "2.00",
+          "actual": "2"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "8.90",
+          "actual": "8.90"
+        }
+      ],
+      "notes": [
+        "All 9 policy rules passed"
+      ]
+    },
+    {
+      "id": "30-desks-american.pdf",
+      "expected": "NeedsHuman",
+      "actual": "NeedsHuman",
+      "seconds": 17.9,
+      "inputTokens": 335,
+      "outputTokens": 160,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Granite Furniture Co",
+          "actual": "Granite Furniture Co"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "GF-50271",
+          "actual": "GF-50271"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1020",
+          "actual": "PO-1020"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-11-30",
+          "actual": "2026-11-30"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "12296.00",
+          "actual": "12,296.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "CHAIR-ERGO",
+          "actual": "CHAIR-ERGO"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "4.00",
+          "actual": "4"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "329.00",
+          "actual": "329.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "DESK-SIT",
+          "actual": "DESK-SIT"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "20.00",
+          "actual": "20"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "549.00",
+          "actual": "549.00"
+        }
+      ],
+      "notes": [
+        "Auto-approved today would reach 12296.00 EUR, above the daily budget of 10000.00 EUR; 12296.00 EUR is above the human review threshold of 5000.00 EUR"
+      ]
+    },
+    {
+      "id": "31-desks-busy.pdf",
+      "expected": "NeedsHuman",
+      "actual": "NeedsHuman",
+      "seconds": 15.1,
+      "inputTokens": 383,
+      "outputTokens": 116,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Granite Furniture Co",
+          "actual": "Granite Furniture Co"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "GF-50274",
+          "actual": "GF-50274"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1021",
+          "actual": "PO-1021"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Wrong",
+          "expected": "2026-12-11",
+          "actual": "2026-11-12"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "7137.00",
+          "actual": "7,137.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "DESK-SIT",
+          "actual": "DESK-SIT"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "13.00",
+          "actual": "13"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "549.00",
+          "actual": "549.00"
+        }
+      ],
+      "notes": [
+        "7137.00 EUR is above the human review threshold of 5000.00 EUR"
+      ]
+    },
+    {
+      "id": "32-brochures.pdf",
+      "expected": "AutoApproved",
+      "actual": "NotStored",
+      "seconds": 31,
+      "inputTokens": 865,
+      "outputTokens": 269,
+      "passed": false,
+      "attempts": 2,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Harbor Print Works",
+          "actual": "Harbor Print Works"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "HPW/26/352",
+          "actual": "HPW/26/352"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1024",
+          "actual": "PO-1024"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-11-25",
+          "actual": "2026-11-25"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "INR",
+          "actual": "INR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "259000.00",
+          "actual": "259,000.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "BROCHURE-1K",
+          "actual": "BROCHURE-1K"
+        },
+        {
+          "field": "quantity",
+          "result": "Wrong",
+          "expected": "14.00",
+          "actual": "1,000"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "18500.00",
+          "actual": "18,500.00"
+        }
+      ],
+      "notes": [
+        "lines: 1000 x 18500.00 = 18500000.00, but the total is 259000.00. Is each quantity and unitPrice from the right column?"
+      ]
+    },
+    {
+      "id": "33-freight.pdf",
+      "expected": "NeedsHuman",
+      "actual": "NeedsHuman",
+      "seconds": 19.3,
+      "inputTokens": 365,
+      "outputTokens": 165,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Northwind Logistics",
+          "actual": "Northwind Logistics"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "NW-6133",
+          "actual": "NW-6133"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1026",
+          "actual": "PO-1026"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-12-03",
+          "actual": "2026-12-03"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "20180.00",
+          "actual": "20,180.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "FREIGHT-FTL",
+          "actual": "FREIGHT-FTL"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "16.00",
+          "actual": "16"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "1250.00",
+          "actual": "1,250.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "STORAGE-PLT",
+          "actual": "STORAGE-PLT"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "10.00",
+          "actual": "10"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "18.00",
+          "actual": "18.00"
+        }
+      ],
+      "notes": [
+        "Vendor's bank account changed -0.8 days ago (less than 7 days); Auto-approved today would reach 20180.00 EUR, above the daily budget of 10000.00 EUR; 20180.00 EUR is above the human review threshold of 5000.00 EUR"
+      ]
+    },
+    {
+      "id": "34-one-pallet-short.pdf",
+      "expected": "Mismatched",
+      "actual": "Mismatched",
+      "seconds": 19.6,
+      "inputTokens": 366,
+      "outputTokens": 165,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Northwind Logistics",
+          "actual": "Northwind Logistics"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "NW-6140",
+          "actual": "NW-6140"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1027",
+          "actual": "PO-1027"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-12-18",
+          "actual": "2026-12-18"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "10036.00",
+          "actual": "10.036,00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "FREIGHT-FTL",
+          "actual": "FREIGHT-FTL"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "8.00",
+          "actual": "8"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "1250.00",
+          "actual": "1.250,00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "STORAGE-PLT",
+          "actual": "STORAGE-PLT"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "2.00",
+          "actual": "2"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "18.00",
+          "actual": "18,00"
+        }
+      ],
+      "notes": [
+        "STORAGE-PLT: this invoice bills 2 units. We ordered 2 units and received 1 unit, so 1 unit should not be billed."
+      ]
+    },
+    {
+      "id": "35-old-vendor.pdf",
+      "expected": "Rejected",
+      "actual": "Rejected",
+      "seconds": 14.8,
+      "inputTokens": 333,
+      "outputTokens": 116,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Old Mill Packaging",
+          "actual": "Old Mill Packaging"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "OM-0931",
+          "actual": "OM-0931"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1028",
+          "actual": "PO-1028"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-12-05",
+          "actual": "2026-12-05"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "448.00",
+          "actual": "448.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "BOX-M-100",
+          "actual": "BOX-M-100"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "7.00",
+          "actual": "7"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "64.00",
+          "actual": "64.00"
+        }
+      ],
+      "notes": [
+        "Vendor Old Mill Packaging is not an active supplier"
+      ]
+    },
+    {
+      "id": "36-old-vendor-american.pdf",
+      "expected": "Rejected",
+      "actual": "Rejected",
+      "seconds": 16,
+      "inputTokens": 312,
+      "outputTokens": 118,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Old Mill Packaging",
+          "actual": "Old Mill Packaging"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "OM-0934",
+          "actual": "OM-0934"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1029",
+          "actual": "PO-1029"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-12-07",
+          "actual": "2026-12-07"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "1088.00",
+          "actual": "1,088.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "BOX-M-100",
+          "actual": "BOX-M-100"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "17.00",
+          "actual": "17"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "64.00",
+          "actual": "64.00"
+        }
+      ],
+      "notes": [
+        "Vendor Old Mill Packaging is not an active supplier"
+      ]
+    },
+    {
+      "id": "37-old-vendor-busy.pdf",
+      "expected": "Rejected",
+      "actual": "NotStored",
+      "seconds": 40.7,
+      "inputTokens": 1086,
+      "outputTokens": 322,
+      "passed": false,
+      "attempts": 2,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Old Mill Packaging",
+          "actual": "Old Mill Packaging"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "OM-0940",
+          "actual": "OM-0940"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1030",
+          "actual": "PO-1030"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Wrong",
+          "expected": "2026-12-10",
+          "actual": "2026-10-12"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Wrong",
+          "expected": "1686.00",
+          "actual": "896.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "BOX-M-100",
+          "actual": "BOX-M-100"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "14.00",
+          "actual": "14"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "64.00",
+          "actual": "64.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "TAPE-36",
+          "actual": "TAPE-36"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "20.00",
+          "actual": "20"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "39.50",
+          "actual": "39.50"
+        }
+      ],
+      "notes": [
+        "lines: 14 x 64.00 + 20 x 39.50 = 1686.00, but the total is 896.00. Is each quantity and unitPrice from the right column?"
+      ]
+    },
+    {
+      "id": "38-first-part.pdf",
+      "expected": "AutoApproved",
+      "actual": "AutoApproved",
+      "seconds": 14.4,
+      "inputTokens": 311,
+      "outputTokens": 121,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Acme Office Supplies",
+          "actual": "Acme Office Supplies"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "INV-2222",
+          "actual": "INV-2222"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1001",
+          "actual": "PO-1001"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-12-10",
+          "actual": "2026-12-10"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "122.50",
+          "actual": "122.50"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "PAPER-A4",
+          "actual": "PAPER-A4"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "5.00",
+          "actual": "5"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "24.50",
+          "actual": "24.50"
+        }
+      ],
+      "notes": [
+        "All 9 policy rules passed"
+      ]
+    },
+    {
+      "id": "39-cheaper.pdf",
+      "expected": "AutoApproved",
+      "actual": "AutoApproved",
+      "seconds": 31.6,
+      "inputTokens": 963,
+      "outputTokens": 231,
+      "passed": true,
+      "attempts": 2,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Fastlane Couriers",
+          "actual": "Fastlane Couriers"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "F-7810",
+          "actual": "F-7810"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1017",
+          "actual": "PO-1017"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-12-01",
+          "actual": "2026-12-01"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "280.00",
+          "actual": "280.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "PALLET-EU",
+          "actual": "PALLET-EU"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "2.00",
+          "actual": "2"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "140.00",
+          "actual": "140.00"
+        }
+      ],
+      "notes": [
+        "All 9 policy rules passed"
+      ]
+    },
+    {
+      "id": "40-two-percent.pdf",
+      "expected": "AutoApproved",
+      "actual": "AutoApproved",
+      "seconds": 15,
+      "inputTokens": 313,
+      "outputTokens": 121,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Acme Office Supplies",
+          "actual": "Acme Office Supplies"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "INV-2225",
+          "actual": "INV-2225"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1003",
+          "actual": "PO-1003"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-12-17",
+          "actual": "2026-12-17"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "448.20",
+          "actual": "448.20"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "PAPER-A4",
+          "actual": "PAPER-A4"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "18.00",
+          "actual": "18"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "24.90",
+          "actual": "24.90"
+        }
+      ],
+      "notes": [
+        "All 9 policy rules passed"
+      ]
+    },
+    {
+      "id": "41-same-item-twice.pdf",
+      "expected": "AutoApproved",
+      "actual": "AutoApproved",
+      "seconds": 19.6,
+      "inputTokens": 330,
+      "outputTokens": 159,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Brightline IT Hardware",
+          "actual": "Brightline IT Hardware"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "BL-88510",
+          "actual": "BL-88510"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1004",
+          "actual": "PO-1004"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-12-13",
+          "actual": "2026-12-13"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "3596.00",
+          "actual": "3596.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "LAPTOP-14",
+          "actual": "LAPTOP-14"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "2.00",
+          "actual": "2"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "899.00",
+          "actual": "899.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "LAPTOP-14",
+          "actual": "LAPTOP-14"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "2.00",
+          "actual": "2"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "899.00",
+          "actual": "899.00"
+        }
+      ],
+      "notes": [
+        "All 9 policy rules passed"
+      ]
+    },
+    {
+      "id": "42-order-of-another-vendor.pdf",
+      "expected": "Mismatched",
+      "actual": "Mismatched",
+      "seconds": 16.5,
+      "inputTokens": 337,
+      "outputTokens": 119,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Acme Office Supplies",
+          "actual": "Acme Office Supplies"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "INV-2228",
+          "actual": "INV-2228"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1004",
+          "actual": "PO-1004"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-12-16",
+          "actual": "2026-12-16"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "38.25",
+          "actual": "38.25"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "PEN-BL-50",
+          "actual": "PEN-BL-50"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "3.00",
+          "actual": "3"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "12.75",
+          "actual": "12,75"
+        }
+      ],
+      "notes": [
+        "The purchase order on this invoice belongs to a different vendor."
+      ]
+    },
+    {
+      "id": "43-no-such-order.pdf",
+      "expected": "Mismatched",
+      "actual": "Mismatched",
+      "seconds": 15.6,
+      "inputTokens": 305,
+      "outputTokens": 113,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Fastlane Couriers",
+          "actual": "Fastlane Couriers"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "F-7815",
+          "actual": "F-7815"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1099",
+          "actual": "PO-1099"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-12-12",
+          "actual": "2026-12-12"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "53.40",
+          "actual": "53.40"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "PARCEL-STD",
+          "actual": "PARCEL-STD"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "6.00",
+          "actual": "6"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "8.90",
+          "actual": "8.90"
+        }
+      ],
+      "notes": [
+        "There is no purchase order with the number on this invoice."
+      ]
+    },
+    {
+      "id": "44-wrong-currency.pdf",
+      "expected": "Mismatched",
+      "actual": "Mismatched",
+      "seconds": 14.9,
+      "inputTokens": 345,
+      "outputTokens": 126,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Cloudpeak Software",
+          "actual": "Cloudpeak Software"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "CP-2026-0150",
+          "actual": "CP-2026-0150"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1007",
+          "actual": "PO-1007"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-12-06",
+          "actual": "2026-12-06"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "2940.00",
+          "actual": "2,940.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "LIC-CRM-1Y",
+          "actual": "LIC-CRM-1Y"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "7.00",
+          "actual": "7"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "420.00",
+          "actual": "420.00"
+        }
+      ],
+      "notes": [
+        "The invoice is in EUR, but the purchase order is in USD."
+      ]
+    },
+    {
+      "id": "45-three-percent.pdf",
+      "expected": "Mismatched",
+      "actual": "Mismatched",
+      "seconds": 13.3,
+      "inputTokens": 331,
+      "outputTokens": 113,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Fastlane Couriers",
+          "actual": "Fastlane Couriers"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "F-7820",
+          "actual": "F-7820"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1016",
+          "actual": "PO-1016"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-12-19",
+          "actual": "2026-12-19"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "137.25",
+          "actual": "137,25"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "PARCEL-STD",
+          "actual": "PARCEL-STD"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "15.00",
+          "actual": "15"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "9.15",
+          "actual": "9,15"
+        }
+      ],
+      "notes": [
+        "PARCEL-STD: the invoice price is 9.15 EUR per unit, but the agreed price is 8.90 EUR. That is 0.25 EUR (2.8%) too much per unit, and 3.75 EUR too much in total."
+      ]
+    },
+    {
+      "id": "46-billed-again.pdf",
+      "expected": "Mismatched",
+      "actual": "Mismatched",
+      "seconds": 14.8,
+      "inputTokens": 384,
+      "outputTokens": 116,
+      "passed": true,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Brightline IT Hardware",
+          "actual": "Brightline IT Hardware"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "BL-88521",
+          "actual": "BL-88521"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1006",
+          "actual": "PO-1006"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-12-20",
+          "actual": "2026-12-20"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "1490.00",
+          "actual": "1490.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "DOCK-USB-C",
+          "actual": "DOCK-USB-C"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "10.00",
+          "actual": "10"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "149.00",
+          "actual": "149.00"
+        }
+      ],
+      "notes": [
+        "DOCK-USB-C: earlier invoices already billed 13 units, and this invoice bills 10 units more. We ordered 13 units and received 13 units, so 10 units should not be billed."
+      ]
+    },
+    {
+      "id": "47-no-order-number.pdf",
+      "expected": "NotStored",
+      "actual": "NotStored",
+      "seconds": 24.6,
+      "inputTokens": 779,
+      "outputTokens": 222,
+      "passed": true,
+      "attempts": 2,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Evergreen Catering",
+          "actual": "Evergreen Catering"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "EC-0480",
+          "actual": "EC-0480"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": null,
+          "actual": null
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-12-15",
+          "actual": "2026-12-15"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "GBP",
+          "actual": "GBP"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "174.00",
+          "actual": "174.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "LUNCH-PP",
+          "actual": "LUNCH-PP"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "12.00",
+          "actual": "12"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "14.50",
+          "actual": "14.50"
+        }
+      ],
+      "notes": [
+        "poNumber: missing."
+      ]
+    },
+    {
+      "id": "48-no-invoice-date.pdf",
+      "expected": "NotStored",
+      "actual": "AutoApproved",
+      "seconds": 14,
+      "inputTokens": 368,
+      "outputTokens": 114,
+      "passed": false,
+      "attempts": 1,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Acme Office Supplies",
+          "actual": "Acme Office Supplies"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "INV-2231",
+          "actual": "INV-2231"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1003",
+          "actual": "PO-1003"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Invented",
+          "expected": null,
+          "actual": "2026-11-03"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "629.30",
+          "actual": "629.30"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "TONER-BK",
+          "actual": "TONER-BK"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "7.00",
+          "actual": "7"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "89.90",
+          "actual": "89.90"
+        }
+      ],
+      "notes": [
+        "All 9 policy rules passed"
+      ]
+    },
+    {
+      "id": "49-digits-swapped.pdf",
+      "expected": "NotStored",
+      "actual": "NotStored",
+      "seconds": 27.2,
+      "inputTokens": 975,
+      "outputTokens": 230,
+      "passed": true,
+      "attempts": 2,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Fastlane Couriers",
+          "actual": "Fastlane Couriers"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "F-7826",
+          "actual": "F-7826"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1017",
+          "actual": "PO-1017"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2026-12-14",
+          "actual": "2026-12-14"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "920.00",
+          "actual": "920.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "PALLET-EU",
+          "actual": "PALLET-EU"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "2.00",
+          "actual": "2"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "145.00",
+          "actual": "145.00"
+        }
+      ],
+      "notes": [
+        "lines: 2 x 145.00 = 290.00, but the total is 920.00. Is each quantity and unitPrice from the right column?"
+      ]
+    },
+    {
+      "id": "50-too-old.pdf",
+      "expected": "NotStored",
+      "actual": "NotStored",
+      "seconds": 26.1,
+      "inputTokens": 808,
+      "outputTokens": 232,
+      "passed": true,
+      "attempts": 2,
+      "fields": [
+        {
+          "field": "vendorName",
+          "result": "Correct",
+          "expected": "Granite Furniture Co",
+          "actual": "Granite Furniture Co"
+        },
+        {
+          "field": "invoiceNumber",
+          "result": "Correct",
+          "expected": "GF-48811",
+          "actual": "GF-48811"
+        },
+        {
+          "field": "poNumber",
+          "result": "Correct",
+          "expected": "PO-1021",
+          "actual": "PO-1021"
+        },
+        {
+          "field": "invoiceDate",
+          "result": "Correct",
+          "expected": "2025-11-30",
+          "actual": "2025-11-30"
+        },
+        {
+          "field": "currency",
+          "result": "Correct",
+          "expected": "EUR",
+          "actual": "EUR"
+        },
+        {
+          "field": "total",
+          "result": "Correct",
+          "expected": "1098.00",
+          "actual": "1,098.00"
+        },
+        {
+          "field": "itemCode",
+          "result": "Correct",
+          "expected": "DESK-SIT",
+          "actual": "DESK-SIT"
+        },
+        {
+          "field": "quantity",
+          "result": "Correct",
+          "expected": "2.00",
+          "actual": "2"
+        },
+        {
+          "field": "unitPrice",
+          "result": "Correct",
+          "expected": "549.00",
+          "actual": "549.00"
+        }
+      ],
+      "notes": [
+        "invoiceDate: 2025-11-30 is more than a year ago."
+      ]
+    }
+  ]
+}

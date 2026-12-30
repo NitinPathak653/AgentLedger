@@ -11,6 +11,7 @@
     <Project Path="tests/AgentLedger.AI.Tests/AgentLedger.AI.Tests.csproj" />
     <Project Path="tests/AgentLedger.Api.Tests/AgentLedger.Api.Tests.csproj" />
     <Project Path="tests/AgentLedger.Core.Tests/AgentLedger.Core.Tests.csproj" />
+    <Project Path="tests/AgentLedger.Evals/AgentLedger.Evals.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/AgentLedger.Playground/AgentLedger.Playground.csproj" />

@@ -1,0 +1,16 @@
+[
+    { "id": "small-and-due",        "poNumber": "PO-1016", "invoiceDate": "2026-12-21", "checked": true,  "expected": "AutoApproved" },
+    { "id": "small-unchecked",      "poNumber": "PO-1013", "invoiceDate": "2026-12-07", "checked": false, "expected": "AutoApproved" },
+    { "id": "discount-now",         "poNumber": "PO-1003", "invoiceDate": "2026-12-19", "checked": true,  "expected": "AutoApproved" },
+    { "id": "discount-later",       "poNumber": "PO-1001", "invoiceDate": "2026-12-27", "checked": true,  "expected": "NotDueYet" },
+    { "id": "not-due-unchecked",    "poNumber": "PO-1018", "invoiceDate": "2026-12-26", "checked": false, "expected": "NotDueYet" },
+    { "id": "large-and-due",        "poNumber": "PO-1004", "invoiceDate": "2026-11-13", "checked": true,  "expected": "NeedsHuman" },
+    { "id": "large-unchecked",      "poNumber": "PO-1007", "invoiceDate": "2026-11-28", "checked": false, "expected": "NeedsHuman" },
+    { "id": "above-the-cap",        "poNumber": "PO-1012", "invoiceDate": "2026-12-14", "checked": true,  "expected": "Rejected" },
+    { "id": "laptop-missing",       "poNumber": "PO-1005", "invoiceDate": "2026-12-17", "checked": true,  "expected": "Mismatched" },
+    { "id": "kilo-missing",         "poNumber": "PO-1014", "invoiceDate": "2026-12-08", "checked": false, "expected": "Mismatched" },
+    { "id": "nothing-arrived",      "poNumber": "PO-1023", "invoiceDate": "2026-12-17", "checked": false, "expected": "Mismatched" },
+    { "id": "difficult-contract",   "poNumber": "PO-1022", "invoiceDate": "2026-11-17", "checked": true,  "expected": "NeedsReader" },
+    { "id": "contract-has-ended",   "poNumber": "PO-1028", "invoiceDate": "2026-10-28", "checked": true,  "expected": "NeedsReader" },
+    { "id": "no-such-invoice",      "poNumber": null,      "invoiceDate": "2026-12-01", "checked": false, "expected": "Unfinished" }
+  ]
