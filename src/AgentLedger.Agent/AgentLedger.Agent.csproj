@@ -14,6 +14,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\AgentLedger.AI\AgentLedger.AI.csproj" />
+    <ProjectReference Include="..\AgentLedger.ServiceDefaults\AgentLedger.ServiceDefaults.csproj" />
   </ItemGroup>
 
 </Project>

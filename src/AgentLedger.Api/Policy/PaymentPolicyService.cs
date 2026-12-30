@@ -14,9 +14,11 @@ public class PaymentPolicyService(AgentLedgerDbContext db, PolicyEngine engine, 
 {
     public async Task<PolicyDecision> DecideAsync(PaymentProposal proposal, CancellationToken ct)
     {
+        using var span = PolicyTelemetry.Start();
         var context = await LoadContextAsync(proposal, ct);
         var decision = engine.Evaluate(proposal, context);
         decision.ApplyTo(proposal);
+        PolicyTelemetry.End(span, proposal, decision);
         return decision;
     }
 

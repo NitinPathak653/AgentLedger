@@ -6,6 +6,7 @@ using AgentLedger.Api.Policy;
 using AgentLedger.Api.Purchasing;
 using AgentLedger.Api.Vendors;
 using AgentLedger.Core.Policy;
+using AgentLedger.ServiceDefaults;
 using Microsoft.EntityFrameworkCore;
 using AgentLedger.AI;
 using AgentLedger.AI.Extraction;
@@ -17,6 +18,7 @@ using AgentLedger.Api.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.AddTelemetry();   // traces, metrics and logs, if somebody listens
 builder.AddAccessRules(); // who may call which endpoint
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails(); // every error has the same JSON shape
@@ -47,6 +49,13 @@ builder.Services.AddScoped<PaymentTermsReader>();
 builder.Services.AddScoped<PaymentPlanService>();
 
 var app = builder.Build();
+
+if (args.Contains("migrate")) // Step 18: only bring the database up to date, then end. Aspire does this before it starts the API.
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider.GetRequiredService<AgentLedgerDbContext>().Database.MigrateAsync();
+    return;
+}
 
 app.UseExceptionHandler(new ExceptionHandlerOptions
 {

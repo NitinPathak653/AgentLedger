@@ -1,9 +1,11 @@
 using System.Net.Http.Headers;
 using AgentLedger.McpServer;
 using AgentLedger.ApiKeys;
+using AgentLedger.ServiceDefaults;
 using ModelContextProtocol.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.AddTelemetry(); // traces, metrics and logs, if somebody listens
 
 var api = builder.Configuration.GetRequiredSection("LedgerApi").Get<LedgerApiSettings>()!;
 if (string.IsNullOrWhiteSpace(api.ApiKey))

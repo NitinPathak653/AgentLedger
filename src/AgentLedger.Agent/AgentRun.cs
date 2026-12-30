@@ -23,6 +23,7 @@ public sealed class AgentRun
     public Outcome Outcome { get; set; }                       // what happened to the invoice
     public string? Problem { get; set; }                       // why it was stopped, or what broke
     public string Report { get; set; } = "";
+    public string? TraceId { get; set; } // Step 18: finds this run in the dashboard
 
     public double Seconds { get; set; }
     public decimal CostUsd { get; set; } // with the price of that day, so a new price does not change old runs

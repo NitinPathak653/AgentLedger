@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\AgentLedger.ApiKeys\AgentLedger.ApiKeys.csproj" />
+    <ProjectReference Include="..\AgentLedger.ServiceDefaults\AgentLedger.ServiceDefaults.csproj" />
   </ItemGroup>
 
 </Project>

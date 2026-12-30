@@ -67,7 +67,8 @@ public sealed class InvoiceAgent(IChatClient chat, IEnumerable<AITool> tools, Ti
             throw new LimitReachedException($"The limit of {_limits.TokensPerDay} tokens for one day is reached. Nothing was started.");
 
         var now = clock.GetUtcNow();
-        var record = new AgentRun { Id = RunStore.NewId(task, now), Task = task, Model = _model, StartedAt = now };
+        using var span = AgentTelemetry.StartRun(onlyInvoice);
+        var record = new AgentRun { Id = RunStore.NewId(task, now), Task = task, Model = _model, StartedAt = now, TraceId = span?.TraceId.ToString() };
         var time = Stopwatch.StartNew();
         using var timer = CancellationTokenSource.CreateLinkedTokenSource(ct); // stops for Ctrl+C ...
         timer.CancelAfter(_limits.Time);                                       // ... and when the time is over
@@ -114,6 +115,7 @@ public sealed class InvoiceAgent(IChatClient chat, IEnumerable<AITool> tools, Ti
         finally
         {
             Save();
+            AgentTelemetry.EndRun(span, record);
         }
         return record;
 

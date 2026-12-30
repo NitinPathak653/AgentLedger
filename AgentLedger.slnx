@@ -6,6 +6,7 @@
     <Project Path="src/AgentLedger.ApiKeys/AgentLedger.ApiKeys.csproj" />
     <Project Path="src/AgentLedger.Core/AgentLedger.Core.csproj" />
     <Project Path="src/AgentLedger.McpServer/AgentLedger.McpServer.csproj" />
+    <Project Path="src/AgentLedger.ServiceDefaults/AgentLedger.ServiceDefaults.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/AgentLedger.AI.Tests/AgentLedger.AI.Tests.csproj" />

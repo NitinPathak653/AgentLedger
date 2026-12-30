@@ -1,10 +1,11 @@
 ﻿using System.Globalization;
 using AgentLedger.Agent;
 using AgentLedger.AI;
+using AgentLedger.ServiceDefaults;
 
 if (args.Length == 0)
 {
-    Console.WriteLine("Usage: <invoice number> ...   process these invoices\n       all                    process every invoice that is Received or Matched\n       chat                   talk to the agent\n       runs [2026-12-27]      show the runs of today, or of another day");
+    Console.WriteLine("Usage: <invoice number> ...   process these invoices\n       all                    process every invoice that is Received or Matched\n       chat                   talk to the agent\n       runs [2026-12-27]      show the runs of today, or of another day\n       costs [7]              show tokens and cost per day and model");
     return 1;
 }
 
@@ -30,6 +31,13 @@ try
         return 0;
     }
 
+    if (args[0] == "costs")
+    {
+        PrintCosts(store, args.Length > 1 ? int.Parse(args[1], CultureInfo.InvariantCulture) : 7);
+        return 0;
+    }
+
+    using var telemetry = Telemetry.Start("agent"); // its end sends the last spans
     var limits = RunLimits.FromEnvironment();
     await using var mcp = await LedgerTools.ConnectAsync(server, Environment.GetEnvironmentVariable("AGENTLEDGER_KEY"));
     using var chat = ChatClientFactory.Create(settings);
@@ -51,6 +59,7 @@ try
         var run = await agent.ProcessAsync(number, PrintStep, stop.Token);
         results.Add(run);
         Console.WriteLine($"\n{(run.Problem is null ? run.Report : $"STOPPED: {run.Problem}\n{run.Report}")}\n");
+        if (run.TraceId is not null) Console.WriteLine($"[trace {run.TraceId}]");
     }
     return 0;
 }
@@ -88,6 +97,16 @@ static void PrintTable(string title, List<AgentRun> runs)
         $"{runs.Count} runs, {runs.Sum(r => r.InputTokens)} tokens in, {runs.Sum(r => r.OutputTokens)} tokens out, ${runs.Sum(r => r.CostUsd):F4}"));
 }
 
+static void PrintCosts(RunStore store, int days)
+{
+    Console.WriteLine($"=== Cost of the last {days} days (UTC)");
+    var today = DateOnly.FromDateTime(DateTime.UtcNow);
+    for (var day = today.AddDays(1 - days); day <= today; day = day.AddDays(1))
+        foreach (var g in store.Load(day).GroupBy(r => r.Model).OrderBy(g => g.Key))
+            Console.WriteLine(FormattableString.Invariant(
+                $"{day:yyyy-MM-dd} {g.Key,-20} {g.Count(),3} runs {g.Sum(r => r.InputTokens + r.OutputTokens),8} tokens {g.Sum(r => r.Seconds),6:F0} s  ${g.Sum(r => r.CostUsd):F4}  ${g.Average(r => r.CostUsd):F4} per run"));
+}
+
 static async Task ChatAsync(InvoiceAgent agent, CancellationToken ct)
 {
     var session = await agent.StartConversationAsync(); // the memory of this conversation
@@ -101,3 +120,5 @@ static async Task ChatAsync(InvoiceAgent agent, CancellationToken ct)
         Console.WriteLine($"[{run.InputTokens + run.OutputTokens} tokens, {run.Seconds:F0} s]");
     }
 }
+
+internal partial class Program; // Step 18: keeps it apart from the API's Program in the tests
