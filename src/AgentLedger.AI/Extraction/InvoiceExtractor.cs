@@ -50,7 +50,7 @@ public class InvoiceExtractor(IChatClient chat, TimeProvider clock)
         List<ChatMessage> messages =
         [
             new(ChatRole.System, SystemPrompt),
-            new(ChatRole.User, $"<invoice>\n{pdfText}\n</invoice>"),
+            new(ChatRole.User, $"<invoice>\n{UntrustedText.WithoutMarkers(pdfText)}\n</invoice>"),
         ];
         List<string> retryReasons = [];
         long inputTokens = 0, outputTokens = 0;

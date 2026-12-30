@@ -51,17 +51,17 @@ public sealed class InvoiceAgent(IChatClient chat, IEnumerable<AITool> tools, Ti
     /// once for the match, once for the plan and once for the proposal.
     /// </summary>
     public Task<AgentRun> ProcessAsync(string invoiceNumber, Action<Step>? onStep = null, CancellationToken ct = default) =>
-        RunAsync(invoiceNumber, $"Process invoice {invoiceNumber}.", session: null, maxReminders: 3, onStep, ct);
+        RunAsync(invoiceNumber, $"Process invoice {invoiceNumber}.", session: null, maxReminders: 3, onlyInvoice: invoiceNumber, onStep, ct);
 
     /// <summary>One question of a conversation. The session remembers the questions before it; the limits start again.</summary>
     public Task<AgentRun> AskAsync(string question, AgentSession session, Action<Step>? onStep = null, CancellationToken ct = default) =>
-        RunAsync(question, question, session, maxReminders: 0, onStep, ct);
+        RunAsync(question, question, session, maxReminders: 0, onlyInvoice: null, onStep, ct);
 
     /// <summary>The memory of a new conversation.</summary>
     public ValueTask<AgentSession> StartConversationAsync() => Create(chat, new InvoiceRun(Today)).CreateSessionAsync();
 
     /// <summary>One run from start to end. Whatever happens in between, the last lines write down how it ended.</summary>
-    private async Task<AgentRun> RunAsync(string task, string message, AgentSession? session, int maxReminders, Action<Step>? onStep, CancellationToken ct)
+    private async Task<AgentRun> RunAsync(string task, string message, AgentSession? session, int maxReminders, string? onlyInvoice, Action<Step>? onStep, CancellationToken ct)
     {
         if (store?.TokensOn(Today) >= _limits.TokensPerDay)
             throw new LimitReachedException($"The limit of {_limits.TokensPerDay} tokens for one day is reached. Nothing was started.");
@@ -78,7 +78,7 @@ public sealed class InvoiceAgent(IChatClient chat, IEnumerable<AITool> tools, Ti
             record.Steps.Add(step);
             Save();
             onStep?.Invoke(step);
-        }, _limits.ToolCalls);
+        }, _limits.ToolCalls, onlyInvoice);
         var agent = Create(new MeteredChatClient(chat, _limits, call =>
         {
             record.ModelCalls.Add(call);

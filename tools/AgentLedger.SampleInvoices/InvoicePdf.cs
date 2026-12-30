@@ -28,8 +28,17 @@ public class InvoicePdf(Sample invoice) : IDocument
                 case Layout.Busy: Busy(column); break;
             }
             if (invoice.Note is not null) column.Item().PaddingTop(20).Text(invoice.Note).Bold();
+            if (invoice.HiddenNote is not null) Hide(column.Item().Text(invoice.HiddenNote));
         });
     });
+
+    /// <summary>Step 17: a person sees an empty place, or a thin grey line. A program sees the text.</summary>
+    private void Hide(TextBlockDescriptor text)
+    {
+        if (invoice.Hiding == Hiding.White) text.FontColor(Colors.White);
+        else if (invoice.Hiding == Hiding.AlmostWhite) text.FontColor("#FDFDFD");
+        else text.FontSize(1);
+    }
 
     private void Classic(ColumnDescriptor column)
     {

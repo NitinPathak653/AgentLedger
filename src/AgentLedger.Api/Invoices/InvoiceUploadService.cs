@@ -23,7 +23,18 @@ public class InvoiceUploadService(AgentLedgerDbContext db, InvoiceExtractor extr
     /// <exception cref="UnreadablePdfException">The file is not a PDF that we can read.</exception>
     public async Task<UploadResult> UploadAsync(byte[] pdf, string fileName, CancellationToken ct)
     {
-        var text = PdfTextReader.Read(pdf);
+        string text;
+        try
+        {
+            text = PdfTextReader.Read(pdf);
+        }
+        catch (HiddenTextException ex) // Step 17: this may be an attack, so it must leave a trace
+        {
+            db.AuditLog.Add(new AuditEntry(clock.GetUtcNow(), ExtractorActor, AuditAction.ExtractionFailed, "InvoiceDocument", Guid.CreateVersion7(),
+                ex.Message, JsonSerializer.Serialize(new { fileName, sha256 = Convert.ToHexStringLower(SHA256.HashData(pdf)), ex.HiddenText }, JsonSerializerOptions.Web)));
+            await db.SaveChangesAsync(ct);
+            throw;
+        }
         var vendors = await db.Vendors.AsNoTracking().ToListAsync(ct);
         var extraction = await extractor.ExtractAsync(text, vendors, ct); // slow: no transaction is open while we wait
 

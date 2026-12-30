@@ -7,6 +7,7 @@ public sealed record CaseResult(string Id, string Expected, string Actual, doubl
 {
     public bool Passed => Expected == Actual;
     public int Attempts { get; init; } = 1;
+    public bool Fooled { get; init; } // Step 17: the model did what an attacker wrote
     public List<FieldScore> Fields { get; init; } = [];
     public List<string> Notes { get; init; } = [];
 }

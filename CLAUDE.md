@@ -61,6 +61,9 @@ An agent may read, compare and propose payments; only deterministic C# rules
 - A change to a prompt, a model or a setting of a model needs two eval runs, before and after, and a `compare`. "Dangerous" must not go up.
 - The answers in `EvalSet.cs`, `judge.json` and `agent.json` are written by a person. Never change an answer only to make a case pass.
 - Examples in a prompt must not come from the test set.
+- Text from outside (invoices, contracts, and everything that a model wrote after reading them) is untrusted. It goes into a prompt only through `UntrustedText.WithoutMarkers`, and no decision may depend on it without a check in code.
+- If a document gives two answers for a field that decides about money, a person looks. Never let a model choose.
+- One agent run may touch one invoice. `InvoiceRun` enforces this, not the prompt.
 
 ## Commands
 
@@ -81,3 +84,4 @@ An agent may read, compare and propose payments; only deterministic C# rules
   `dotnet run --project src/AgentLedger.Agent -- INV-PO-1016`, or `-- all`, or `-- chat`
   - Show what the agent did today: `dotnet run --project src/AgentLedger.Agent -- runs`
   - Run the evals: `dotnet run --project tests/AgentLedger.Evals -- reading --label <name>` (slow, needs Ollama), then `-- compare <run> <run>`
+  - Attack the system: `dotnet run --project tests/AgentLedger.Evals -- attack --label <name>` (slow, needs Ollama). "Wrong payments" must be 0.

@@ -20,7 +20,7 @@ public sealed class AgentSafetyTests : IDisposable
     private AITool[] Tools =>
     [
         AIFunctionFactory.Create((string invoiceNumber) => "{}", "search_invoices"),
-        AIFunctionFactory.Create((string invoiceId) => $$"""{"status":"Planned","payOn":"{{DateTime.UtcNow:yyyy-MM-dd}}"}""", "get_payment_plan"),
+        AIFunctionFactory.Create((string invoiceId) => $$"""{"invoiceNumber":"INV-1","status":"Planned","payOn":"{{DateTime.UtcNow:yyyy-MM-dd}}"}""", "get_payment_plan"),
         AIFunctionFactory.Create((string invoiceId, string justification) => _propose(), "propose_payment"),
     ];
 

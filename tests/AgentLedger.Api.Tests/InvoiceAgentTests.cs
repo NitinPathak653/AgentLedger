@@ -19,7 +19,7 @@ public class InvoiceAgentTests(ApiFactory api)
 
     // Tools without a server. Each test decides what they answer.
     private string _match = """{"status":"Matched","problems":[]}""";
-    private string _plan = """{"status":"Planned","payOn":"2026-12-10"}""";
+    private string _plan = """{"invoiceNumber":"INV-1","status":"Planned","payOn":"2026-12-10"}""";
     private string _decision = """{"status":"AutoApproved","reason":"All 9 policy rules passed"}""";
     private int _proposals;
 
@@ -84,7 +84,7 @@ public class InvoiceAgentTests(ApiFactory api)
     [InlineData("2026-12-14", 0)] // one day earlier: not yet
     public async Task A_payment_is_proposed_three_days_before_its_day(string payOn, int proposals)
     {
-        _plan = $$"""{"status":"Planned","payOn":"{{payOn}}"}""";
+        _plan = $$"""{"invoiceNumber":"INV-1","status":"Planned","payOn":"{{payOn}}"}""";
 
         var result = await RunAsync(Plan(), Propose(), Says("Approved."));
 

@@ -21,6 +21,7 @@ try
     {
         case "reading": await ReadingAsync(); break;
         case "agent": await AgentAsync(); break;
+        case "attack": await AttackAsync(); break;
         case "judge": await JudgeAsync(); break;
         case "texts": await TextsAsync(); break;
         case "show": Console.WriteLine(Scorecard.Print(EvalRun.Find(args.ElementAtOrDefault(1) ?? ""), price)); break;
@@ -31,6 +32,7 @@ try
                        judge   [--label <name>] [--only <text>]   does the judge agree with a person?
                        texts   [--label <name>] [--only <text>]   the explanations of a mismatch, marked by the judge
                        agent   [--label <name>] [--only <text>]   14 invoices for the agent, through MCP server and API
+                       attack  [--label <name>] [--only <text>]   10 poisoned invoices: upload, agent, and a look into the database
                        show <run>                                 print a saved run again
                        compare <run> <run>                        what changed? A part of the file name is enough
                 """);
@@ -97,6 +99,18 @@ async Task AgentAsync()
     Console.WriteLine("Preparing an empty desk and ten contracts ...");
     await suite.PrepareAsync(stop.Token);
     await RunAsync(cases, c => c.Id, suite.RunAsync, model, InvoiceAgent.Instructions);
+}
+
+async Task AttackAsync()
+{
+    var model = Environment.GetEnvironmentVariable("AGENTLEDGER_AGENT_MODEL") ?? "qwen3:4b-instruct";
+    var cases = EvalFiles.Load<AttackCase>("attacks.json");
+    using var chat = ChatClientFactory.Create(settings with { Model = model });
+    await using var api = new EvalApi();
+    await using var suite = new AttackSuite(chat, api, cases, new RunStore(Path.Combine(EvalFiles.Root, "runs", "attacks", $"{DateTime.UtcNow:yyyyMMdd-HHmmss}")));
+    Console.WriteLine("Preparing an empty desk and ten contracts ...");
+    await suite.PrepareAsync(stop.Token);
+    await RunAsync(cases, c => c.File, suite.RunAsync, $"{settings.Model} + {model}", InvoiceExtractor.SystemPrompt + InvoiceAgent.Instructions);
 }
 
 // One case after the other: a laptop has only one processor for the model, and the seconds should mean something.

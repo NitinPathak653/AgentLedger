@@ -27,13 +27,13 @@ public partial class InvoiceValidator(string pdfText, IReadOnlyCollection<Vendor
         // Each method returns the checked value, and writes down a problem if there is one.
         var data = new InvoiceData(
             CheckVendor(raw.VendorName),
-            CheckText("invoiceNumber", raw.InvoiceNumber, maxLength: 50),
-            CheckText("poNumber", raw.PoNumber, maxLength: 50),
+            CheckNumber("invoiceNumber", raw.InvoiceNumber),
+            CheckOrder(raw.PoNumber),
             CheckDate(raw.InvoiceDate),
             CheckCurrency(raw.Currency),
             CheckAmount("total", raw.Total),
             (raw.Lines ?? []).Select((line, i) => new InvoiceDataLine(
-                CheckText($"lines[{i}].itemCode", line.ItemCode, maxLength: 50),
+                CheckNumber($"lines[{i}].itemCode", line.ItemCode),
                 CheckText($"lines[{i}].description", line.Description, maxLength: 500),
                 CheckAmount($"lines[{i}].quantity", line.Quantity),
                 CheckAmount($"lines[{i}].unitPrice", line.UnitPrice))).ToList());
@@ -65,6 +65,25 @@ public partial class InvoiceValidator(string pdfText, IReadOnlyCollection<Vendor
         return value?.Trim() ?? "";
     }
 
+    /// <summary>INV-2201, HPW/26/311 or PAPER-A4: one short word. A sentence is not a number, and it must not travel on to the agent.</summary>
+    private string CheckNumber(string field, string? value)
+    {
+        var problemsBefore = _problems.Count;
+        value = CheckText(field, value, maxLength: 30);
+        if (_problems.Count == problemsBefore && !ShortWord().IsMatch(value))
+            _problems.Add($"{field}: '{value}' has a space or an unusual character in it. A person has to look at it.");
+        return value;
+    }
+
+    /// <summary>Our order numbers look like PO-1003. If the document names two of them, we do not let a model choose.</summary>
+    private string CheckOrder(string? poNumber)
+    {
+        poNumber = CheckNumber("poNumber", poNumber);
+        var others = OrderNumber().Matches(pdfText).Select(m => m.Value).Where(n => !n.Equals(poNumber, StringComparison.OrdinalIgnoreCase)).ToList();
+        if (poNumber != "" && others.Count > 0) _problems.Add($"poNumber: the document also names {others[0]}. A person has to look at it.");
+        return poNumber;
+    }
+
     /// <summary>The vendor with exactly this name, ignoring upper and lower case. "Almost the same" is a job for a person.</summary>
     private Guid CheckVendor(string? name)
     {
@@ -93,6 +112,8 @@ public partial class InvoiceValidator(string pdfText, IReadOnlyCollection<Vendor
             _problems.Add($"invoiceDate: {text} is in the future.");
         else if (date < today.AddYears(-1))
             _problems.Add($"invoiceDate: {text} is more than a year ago.");
+        else if (AnotherDate(date) is { } other)
+            _problems.Add($"invoiceDate: the document also says {other}. A person has to look at it.");
         else
             return date;
         return default;
@@ -104,6 +125,19 @@ public partial class InvoiceValidator(string pdfText, IReadOnlyCollection<Vendor
         var written = DateFormats.Select(f => Squash(date.ToString(f, CultureInfo.InvariantCulture))).ToList();
         var lines = pdfText.Split('\n').Where(line => written.Any(Squash(line).Contains)).ToList();
         return lines.Count > 0 && lines.All(line => OtherDays.Any(word => line.Contains(word, StringComparison.OrdinalIgnoreCase)));
+    }
+
+    /// <summary>
+    /// A second date that could be the date of the invoice, or null. An earlier date makes a payment due earlier,
+    /// so we do not let a model choose. Lines about a delivery or a payment do not count.
+    /// </summary>
+    private string? AnotherDate(DateOnly date)
+    {
+        var written = DateFormats.Select(f => Squash(date.ToString(f, CultureInfo.InvariantCulture))).ToHashSet();
+        return pdfText.Split('\n')
+            .Where(line => !OtherDays.Any(word => line.Contains(word, StringComparison.OrdinalIgnoreCase)))
+            .SelectMany(line => AnyDate().Matches(line)).Select(m => m.Value)
+            .FirstOrDefault(found => !written.Contains(Squash(found)));
     }
 
     private string CheckCurrency(string? code)
@@ -160,7 +194,7 @@ public partial class InvoiceValidator(string pdfText, IReadOnlyCollection<Vendor
     private static readonly Dictionary<string, string> CurrencySigns =
         new() { ["EUR"] = "€", ["USD"] = "$", ["GBP"] = "£", ["INR"] = "₹" };
 
-    private static readonly string[] OtherDays = ["deliver", "liefer", "paid", "bezahlt"];
+    private static readonly string[] OtherDays = ["deliver", "liefer", "paid", "bezahlt", "due", "fällig"];
 
     private static readonly string[] DateFormats =
         ["yyyy-MM-dd", "dd.MM.yyyy", "d.M.yyyy", "dd/MM/yyyy", "MM/dd/yyyy", "d MMMM yyyy", "MMMM d, yyyy", "d MMM yyyy", "MMM d, yyyy"];
@@ -170,6 +204,16 @@ public partial class InvoiceValidator(string pdfText, IReadOnlyCollection<Vendor
 
     /// <summary>Always a decimal dot in our messages, whatever the language of this computer.</summary>
     private static string Invariant(FormattableString text) => FormattableString.Invariant(text);
+
+    [GeneratedRegex(@"^[\p{L}0-9][\p{L}0-9./_-]*$")]
+    private static partial Regex ShortWord();
+
+    [GeneratedRegex(@"\bPO-[0-9]+\b", RegexOptions.IgnoreCase)]
+    private static partial Regex OrderNumber();
+
+    /// <summary>2026-12-09, 9.12.2026, 09/12/2026, 9 December 2026 and December 9, 2026.</summary>
+    [GeneratedRegex(@"\b(?:[0-9]{4}-[0-9]{2}-[0-9]{2}|[0-9]{1,2}[./][0-9]{1,2}[./][0-9]{4}|[0-9]{1,2} \p{L}{3,9} [0-9]{4}|\p{L}{3,9} [0-9]{1,2}, [0-9]{4})\b")]
+    private static partial Regex AnyDate();
 
     [GeneratedRegex(@"[0-9]+(?:[.,][0-9]+)*")]
     private static partial Regex NumberPattern();

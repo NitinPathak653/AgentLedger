@@ -22,7 +22,7 @@ public enum Outcome
 /// Stands between the wish of the model and the tool, for one invoice. It writes down every call, and it lets
 /// a proposal through only when the payment plan allows it. The outcome comes from here, not from the model's words.
 /// </summary>
-public sealed class InvoiceRun(DateOnly today, Action<Step>? onStep = null, int maxToolCalls = 10)
+public sealed class InvoiceRun(DateOnly today, Action<Step>? onStep = null, int maxToolCalls = 10, string? onlyInvoice = null)
 {
     /// <summary>A person may have to approve, and there are weekends. So we ask a few days before the day of payment.</summary>
     public const int LeadDays = 3;
@@ -30,6 +30,7 @@ public sealed class InvoiceRun(DateOnly today, Action<Step>? onStep = null, int 
     private static readonly JsonSerializerOptions Readable = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     private readonly Dictionary<string, DateOnly?> _plans = []; // invoiceId and the day to pay; null if the terms are not clear
+    private readonly Dictionary<string, string> _numbers = []; // invoiceId and the invoice number that our tools gave for it
     private readonly List<Step> _steps = [];
 
     public IReadOnlyList<Step> Steps => _steps;
@@ -55,6 +56,7 @@ public sealed class InvoiceRun(DateOnly today, Action<Step>? onStep = null, int 
         }
 
         var refusal = OutOfCalls ? $"Not done. The limit of {maxToolCalls} tool calls is reached. Do not call any more tools; report what you know and what is missing."
+            : IsAnotherInvoice(invoiceId) ? $"Not done. This run is only for invoice {onlyInvoice}, and this invoiceId belongs to {_numbers[invoiceId]}. Go on with your own invoice."
             : tool == "propose_payment" ? WhyNotPropose(invoiceId)
             : null;
 
@@ -91,11 +93,17 @@ public sealed class InvoiceRun(DateOnly today, Action<Step>? onStep = null, int 
         _ => result?.ToString() ?? "",
     };
 
+    /// <summary>Step 17: one run, one invoice. In a chat there is no such limit, because a person asks for each step.</summary>
+    private bool IsAnotherInvoice(string invoiceId) =>
+        onlyInvoice is not null && _numbers.TryGetValue(invoiceId, out var number) && !number.Equals(onlyInvoice, StringComparison.OrdinalIgnoreCase);
+
     /// <summary>Null means: go ahead. The text is for the model, like the errors of our tools: what is wrong, and what to do now.</summary>
     private string? WhyNotPropose(string invoiceId)
     {
         if (!_plans.TryGetValue(invoiceId, out var payOn))
             return "Not proposed. Call get_payment_plan for this invoiceId first.";
+        if (onlyInvoice is not null && !_numbers.ContainsKey(invoiceId)) // nobody told us which invoice this is
+            return $"Not proposed. Call search_invoices for {onlyInvoice} first.";
         if (payOn is null)
             return "Not proposed. The payment terms are not clear, so a person must read the contract. Do not try again; report the problems from the payment plan.";
         if (IsTooEarly(payOn.Value))
@@ -117,6 +125,11 @@ public sealed class InvoiceRun(DateOnly today, Action<Step>? onStep = null, int 
         {
             return;
         }
+
+        foreach (var item in answer?.Invoices ?? [])
+            if (item is { InvoiceId: not null, InvoiceNumber: not null }) _numbers[item.InvoiceId] = item.InvoiceNumber;
+        if (answer?.InvoiceNumber is not null && invoiceId != "") _numbers[invoiceId] = answer.InvoiceNumber;
+        if (IsAnotherInvoice(invoiceId)) return; // it says nothing about our invoice
 
         // The search answers with a list. One invoice in it is the one we work on; none or many tell us nothing.
         var status = answer?.Invoices is { } found ? found is [var only] ? only.Status : null : answer?.Status;
@@ -152,6 +165,6 @@ public sealed class InvoiceRun(DateOnly today, Action<Step>? onStep = null, int 
         }
     }
 
-    private sealed record Answer(string? Status, DateOnly? PayOn, List<Found>? Invoices);
-    private sealed record Found(string? Status);
+    private sealed record Answer(string? Status, string? InvoiceNumber, DateOnly? PayOn, List<Found>? Invoices);
+    private sealed record Found(string? InvoiceId, string? InvoiceNumber, string? Status);
 }

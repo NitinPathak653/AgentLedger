@@ -4,5 +4,5 @@ namespace AgentLedger.AI.Contracts;
 public sealed record ContractSource(string FileName, int Number, string Heading, string Text)
 {
     public static string ToPrompt(IEnumerable<ContractSource> sources) =>
-        $"<clauses>\n{string.Join("\n\n", sources.Select(s => $"{s.Heading}\n{s.Text}"))}\n</clauses>";
+        $"<clauses>\n{UntrustedText.WithoutMarkers(string.Join("\n\n", sources.Select(s => $"{s.Heading}\n{s.Text}")))}\n</clauses>";
 }

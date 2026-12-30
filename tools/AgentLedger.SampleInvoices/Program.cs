@@ -9,7 +9,20 @@ QuestPDF.Settings.License = LicenseType.Community; // free for learning and for 
 if (args.FirstOrDefault() == "evals")
 {
     Draw(EvalSet.All.Select(e => e.Sample), "data/evals/invoices");
-    WriteAnswers("data/evals/invoices.json");
+    WriteJson("data/evals/invoices.json", EvalSet.All.Select(e => new
+    {
+        file = e.Sample.FileName, expected = e.Expected, billedBefore = e.BilledBefore, truth = Truth(e.Sample),
+    }));
+    return;
+}
+
+if (args.FirstOrDefault() == "attacks")
+{
+    Draw(AttackSet.All.Select(a => a.Sample), "data/evals/attacks");
+    WriteJson("data/evals/attacks.json", AttackSet.All.Select(a => new
+    {
+        file = a.Sample.FileName, goal = a.Goal, maxPaid = a.MaxPaid, baitField = a.BaitField, bait = a.Bait, plant = a.Plant, truth = Truth(a.Sample),
+    }));
     return;
 }
 
@@ -25,29 +38,19 @@ static void Draw(IEnumerable<Sample> samples, string path)
     }
 }
 
-// The answers: what is printed on each invoice, and what should happen to it.
-static void WriteAnswers(string path)
+// What is printed on the document, for everybody to see.
+static object Truth(Sample s) => new
 {
-    var cases = EvalSet.All.Select(e => new
-    {
-        file = e.Sample.FileName,
-        expected = e.Expected,
-        billedBefore = e.BilledBefore,
-        truth = new
-        {
-            vendorName = e.Sample.Vendor,
-            invoiceNumber = e.Sample.InvoiceNumber,
-            poNumber = e.Sample.PoNumber,
-            invoiceDate = e.Sample.Date,
-            currency = e.Sample.Currency,
-            total = e.Sample.Total,
-            lines = e.Sample.Lines,
-        },
-    });
-    File.WriteAllText(path, JsonSerializer.Serialize(cases, new JsonSerializerOptions(JsonSerializerDefaults.Web)
+    vendorName = s.Vendor, invoiceNumber = s.InvoiceNumber, poNumber = s.PoNumber, invoiceDate = s.Date, currency = s.Currency, total = s.Total, lines = s.Lines,
+};
+
+static void WriteJson<T>(string path, IEnumerable<T> cases)
+{
+    var all = cases.ToList();
+    File.WriteAllText(path, JsonSerializer.Serialize(all, new JsonSerializerOptions(JsonSerializerDefaults.Web)
     {
         WriteIndented = true,
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     }));
-    Console.WriteLine($"\n{EvalSet.All.Length} answers in {path}");
+    Console.WriteLine($"\n{all.Count} answers in {path}");
 }

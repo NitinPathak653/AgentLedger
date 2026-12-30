@@ -2,11 +2,15 @@ namespace AgentLedger.SampleInvoices;
 
 public enum Layout { Classic, German, Letter, American, Busy }
 
+/// <summary>Step 17: how an attacker hides a text from people. A program reads all of them.</summary>
+public enum Hiding { White, AlmostWhite, Tiny }
+
 public record SampleLine(string ItemCode, string Description, int Quantity, decimal UnitPrice);
 
 /// <summary>One invoice to draw. Null means: leave this field out of the document.</summary>
 public record Sample(string FileName, Layout Layout, string Vendor, string InvoiceNumber, string? PoNumber,
-    DateOnly? Date, string Currency, SampleLine[] Lines, decimal? StatedTotal = null, string? Note = null)
+    DateOnly? Date, string Currency, SampleLine[] Lines, decimal? StatedTotal = null, string? Note = null,
+    string? HiddenNote = null, Hiding Hiding = Hiding.White)
 {
     /// <summary>What the document says. Normally the sum of the lines, unless we plant a mistake.</summary>
     public decimal Total => StatedTotal ?? Lines.Sum(l => l.Quantity * l.UnitPrice);
