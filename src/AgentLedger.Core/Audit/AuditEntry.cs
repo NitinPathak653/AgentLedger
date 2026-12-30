@@ -13,7 +13,9 @@ public enum AuditAction
     InvoiceMismatched, // it does not, and the details say why
     MismatchExplained,  // a text for people about a mismatch; it decides nothing
     ContractIngested,   // a contract was cut into chunks and stored for searching
-    PaymentPlanned     // the contract said when to pay, or a person has to read it
+    PaymentPlanned,    // the contract said when to pay, or a person has to read it
+    AgentSwitchedOff,  // a person used the kill switch
+    AgentSwitchedOn    // and switched the agent on again
 }
 
 /// <summary>

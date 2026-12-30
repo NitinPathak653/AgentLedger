@@ -37,8 +37,7 @@ public static class AuditTrail
     /// <summary>A person approved or rejected a waiting proposal. An agent can never appear here.</summary>
     public static AuditEntry HumanDecided(PaymentProposal proposal, string person, DateTimeOffset now)
     {
-        if (!person.StartsWith("human:", StringComparison.Ordinal))
-            throw new InvalidOperationException($"{person} is not a person; only a person can decide a waiting proposal.");
+        RequirePerson(person, "decide a waiting proposal");
 
         var action = proposal.Status switch
         {
@@ -48,6 +47,20 @@ public static class AuditTrail
         };
 
         return About(proposal, now, person, action, proposal.DecisionReason!, new { status = proposal.Status.ToString() });
+    }
+
+    /// <summary>a person used the kill switch. One entry per currency, because the limits are per currency.</summary>
+    public static AuditEntry Switched(AgentPolicy policy, string person, string reason, DateTimeOffset now)
+    {
+        RequirePerson(person, "switch an agent on or off");
+        return new(now, person, policy.IsEnabled ? AuditAction.AgentSwitchedOn : AuditAction.AgentSwitchedOff,
+            nameof(AgentPolicy), policy.Id, reason, JsonSerializer.Serialize(new { agent = policy.RequestedBy, currency = policy.Currency }));
+    }
+
+    private static void RequirePerson(string name, string action)
+    {
+        if (!name.StartsWith("human:", StringComparison.Ordinal))
+            throw new InvalidOperationException($"{name} is not a person; only a person can {action}.");
     }
 
     /// <summary>The payment was written to the ledger.</summary>

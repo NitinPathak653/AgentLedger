@@ -54,7 +54,10 @@ public class AccessTests(ApiFactory api) : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData("POST", "/dev/proposals/01a2b3c5-1cec-7ceb-bfef-b03596808a04/approve")]
+    [InlineData("GET", "/me")]
+    [InlineData("GET", "/approvals")]
+    [InlineData("POST", "/approvals/01a2b3c5-1cec-7ceb-bfef-b03596808a04/approve")]
+    [InlineData("POST", "/agent-policies/switch")]
     [InlineData("POST", "/dev/invoices/from-po/PO-1001")]
     [InlineData("POST", "/contracts")]
     [InlineData("GET", "/vendors")] // shows bank accounts
@@ -88,7 +91,7 @@ public class AccessTests(ApiFactory api) : IAsyncLifetime
         var proposal = await api.ProposeAsync(await api.RecordInvoiceAsync("PO-1025"), Guid.NewGuid().ToString());
         var id = (await proposal.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("proposalId").GetGuid();
 
-        (await api.CreateClient().PostAsync($"/dev/proposals/{id}/approve", content: null)).EnsureSuccessStatusCode();
+        (await api.CreateClient().PostAsJsonAsync($"/approvals/{id}/approve", new { reason = "Compared with the order" })).EnsureSuccessStatusCode();
 
         var actor = await api.WithDbAsync(db => db.AuditLog.Where(a => a.EntityId == id && a.Action == AuditAction.HumanApproved).Select(a => a.Actor).SingleAsync());
         Assert.Equal("human:tester", actor);

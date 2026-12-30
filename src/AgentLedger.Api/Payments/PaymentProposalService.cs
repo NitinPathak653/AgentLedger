@@ -5,6 +5,7 @@ using AgentLedger.Api.Policy;
 using AgentLedger.Core.Audit;
 using AgentLedger.Core.Ledger;
 using AgentLedger.Core.Payments;
+using AgentLedger.Core.Policy;
 using Microsoft.EntityFrameworkCore;
 
 namespace AgentLedger.Api.Payments;
@@ -76,6 +77,10 @@ public class PaymentProposalService(AgentLedgerDbContext db, PaymentPolicyServic
         var proposal = await LockAndLoadAsync(proposalId, ct);
         if (proposal is null) return null;
 
+        if (proposal.Status == ProposalStatus.NeedsHuman // Step 19: hours can lie between the proposal and this moment
+            && WhyNotApprove(proposal, person, await policy.CheckAgainAsync(proposal, ct)) is { } refusal)
+            throw new InvalidOperationException(refusal);
+
         proposal.ApproveByHuman(reason); // throws unless NeedsHuman
         db.AuditLog.Add(AuditTrail.HumanDecided(proposal, person, clock.GetUtcNow()));
         var payment = await PayAsync(proposal, ct);
@@ -83,6 +88,20 @@ public class PaymentProposalService(AgentLedgerDbContext db, PaymentPolicyServic
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         return payment;
+    }
+
+    /// <summary>
+    /// Step 19: null if this person may approve this waiting proposal, otherwise the reason. The page uses it to switch
+    /// off its button. ApproveAsync uses it again under the lock, and only that one protects the money.
+    /// </summary>
+    public static string? WhyNotApprove(PaymentProposal proposal, string person, PolicyDecision rulesNow)
+    {
+        if (proposal.RequestedBy == person)
+            return "You asked for this payment yourself, so somebody else has to approve it.";
+
+        return rulesNow.Outcome == Decision.Reject
+            ? $"The rules do not allow this payment any more: {rulesNow.Summary}. Reject it. If the invoice is still right, it can be proposed again."
+            : null;
     }
 
     /// <summary>A person rejects a waiting proposal. Returns null if there is no such proposal.</summary>

@@ -22,6 +22,13 @@ public class PaymentPolicyService(AgentLedgerDbContext db, PolicyEngine engine, 
         return decision;
     }
 
+    /// <summary>
+    /// Step 19: runs all rules on a waiting proposal once more, with the facts of this moment. It changes nothing.
+    /// A person may overrule NeedsHuman, because that is what the person is for. Nobody may overrule Reject.
+    /// </summary>
+    public async Task<PolicyDecision> CheckAgainAsync(PaymentProposal proposal, CancellationToken ct) =>
+        engine.Evaluate(proposal, await LoadContextAsync(proposal, ct));
+
     private async Task<PolicyContext> LoadContextAsync(PaymentProposal proposal, CancellationToken ct)
     {
         var now = clock.GetUtcNow();

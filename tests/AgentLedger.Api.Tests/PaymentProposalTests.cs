@@ -98,8 +98,8 @@ public class PaymentProposalTests(ApiFactory api)
         var waiting = await client.GetFromJsonAsync<List<JsonElement>>("/payment-proposals?status=NeedsHuman");
         Assert.Contains(waiting!, p => p.GetProperty("id").GetString() == id);
 
-        var approve = await client.PostAsync($"/dev/proposals/{id}/approve", content: null);
-        var rejectLater = await client.PostAsync($"/dev/proposals/{id}/reject", content: null);
+        var approve = await client.PostAsJsonAsync($"/approvals/{id}/approve", new { reason = "Compared with the order" });
+        var rejectLater = await client.PostAsJsonAsync($"/approvals/{id}/reject", new { reason = "Changed my mind" });
 
         Assert.Equal(HttpStatusCode.OK, approve.StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, rejectLater.StatusCode);

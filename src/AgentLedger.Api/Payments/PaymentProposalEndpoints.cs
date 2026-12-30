@@ -39,20 +39,6 @@ public static class PaymentProposalEndpoints
             var entries = await db.AuditLog.Where(a => a.EntityId == id).OrderBy(a => a.Id).ToListAsync(ct);
             return entries.Count == 0 ? Results.NotFound() : Results.Ok(entries.Select(AuditEntryDto.From));
         });
-
-        if (!app.Environment.IsDevelopment()) return;
-
-        app.MapPost("/dev/proposals/{id:guid}/approve", (Guid id, ClaimsPrincipal caller, PaymentProposalService service, CancellationToken ct) =>
-        HumanDecisionAsync(async () =>
-        await service.ApproveAsync(id, caller.Identity!.Name!, "Approved from the dev endpoint", ct) is { } payment
-            ? Results.Ok(JournalEntryDto.From(payment))
-            : Results.NotFound()));
-
-        app.MapPost("/dev/proposals/{id:guid}/reject", (Guid id, ClaimsPrincipal caller, PaymentProposalService service, CancellationToken ct) =>
-        HumanDecisionAsync(async () =>
-        await service.RejectAsync(id, caller.Identity!.Name!, "Rejected from the dev endpoint", ct) is { } proposal
-            ? Results.Ok(new { proposal.Id, Status = proposal.Status.ToString(), proposal.DecisionReason })
-            : Results.NotFound()));
     }
 
 private static async Task<IResult> ProposeAsync(
@@ -84,19 +70,6 @@ private static async Task<IResult> ProposeAsync(
 
         response.Headers.Location = $"/payment-proposals/{result.ProposalId}";
         return Results.Text(result.ResponseJson, "application/json", statusCode: StatusCodes.Status201Created);
-    }
-
-    /// <summary>Turns "the state machine said no" (for example, already approved) into a 409.</summary>
-    private static async Task<IResult> HumanDecisionAsync(Func<Task<IResult>> decide)
-    {
-        try
-        {
-            return await decide();
-        }
-        catch (InvalidOperationException ex)
-        {
-            return Results.Problem(ex.Message, statusCode: StatusCodes.Status409Conflict);
-        }
     }
 
     private static IQueryable<PaymentProposalDto> Dtos(AgentLedgerDbContext db, IQueryable<PaymentProposal> proposals) =>

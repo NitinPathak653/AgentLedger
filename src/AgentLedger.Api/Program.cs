@@ -14,6 +14,7 @@ using AgentLedger.Api.Invoices;
 using AgentLedger.AI.Matching;
 using AgentLedger.AI.Contracts;
 using AgentLedger.Api.Contracts;
+using AgentLedger.Api.Approvals;
 using AgentLedger.Api.Security;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -34,6 +35,7 @@ builder.Services.AddSingleton(PolicyEngine.CreateDefault());
 builder.Services.AddScoped<LedgerService>();
 builder.Services.AddScoped<PaymentPolicyService>();
 builder.Services.AddScoped<PaymentProposalService>();
+builder.Services.AddScoped<ReviewService>();
 builder.Services.AddSingleton(AiSettings.FromEnvironment());
 builder.Services.AddSingleton(services => ChatClientFactory.Create(services.GetRequiredService<AiSettings>()));
 builder.Services.AddScoped<InvoiceExtractor>();
@@ -82,6 +84,7 @@ app.MapContractAnswerEndpoints();
 app.MapLedgerEndpoints();
 app.MapPolicyEndpoints();
 app.MapPaymentProposalEndpoints();
+app.MapApprovalEndpoints();
 app.MapAuditEndpoints();
 
 app.Run();

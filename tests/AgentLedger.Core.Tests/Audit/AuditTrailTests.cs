@@ -67,6 +67,18 @@ public class AuditTrailTests
         Assert.Throws<InvalidOperationException>(() => AuditTrail.HumanDecided(proposal, PolicyScenario.Agent, Now));
     }
 
+    [Fact]
+    public void Only_a_person_can_use_the_kill_switch()
+    {
+        var policy = new AgentPolicy(PolicyScenario.Agent, "EUR", 5_000m, 25_000m, 10_000m);
+        policy.Disable();
+
+        var entry = AuditTrail.Switched(policy, "human:nitin", "Strange proposals since this morning", Now);
+
+        Assert.Equal(("human:nitin", AuditAction.AgentSwitchedOff, policy.Id), (entry.Actor, entry.Action, entry.EntityId));
+        Assert.Throws<InvalidOperationException>(() => AuditTrail.Switched(policy, PolicyScenario.Agent, "I feel fine", Now));
+    }
+
     [Theory]
     [InlineData("", "a reason")]
     [InlineData("human:nitin", " ")]

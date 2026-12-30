@@ -80,15 +80,15 @@ public class DiscountTests(ApiFactory api)
         var yesterday = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1);
         await api.WithDbAsync(db => db.Invoices.Where(i => i.Id == invoiceId).ExecuteUpdateAsync(s => s.SetProperty(i => i.DiscountUntil, yesterday)));
 
-        var approval = await api.CreateClient().PostAsync($"/dev/proposals/{waiting}/approve", content: null);
+        var approval = await api.CreateClient().PostAsJsonAsync($"/approvals/{waiting}/approve", new { reason = "Compared with the order" });
 
         Assert.Equal(HttpStatusCode.Conflict, approval.StatusCode);
-        Assert.Contains("1000.00 EUR is due", await approval.Content.ReadAsStringAsync());
+        Assert.Contains("1000.00 EUR that is due today", await approval.Content.ReadAsStringAsync());
         Assert.False((await BalancesAsync(invoiceId)).ContainsKey(ChartOfAccounts.Bank));
         Assert.Equal(ProposalStatus.NeedsHuman, await api.WithDbAsync(db => db.PaymentProposals.Where(p => p.Id == waiting).Select(p => p.Status).SingleAsync()));
 
         // The way out: reject it and propose again, now for the full amount.
-        (await api.CreateClient().PostAsync($"/dev/proposals/{waiting}/reject", content: null)).EnsureSuccessStatusCode();
+        (await api.CreateClient().PostAsJsonAsync($"/approvals/{waiting}/reject", new { reason = "The discount is over" })).EnsureSuccessStatusCode();
         Assert.Equal("1000.00 EUR", (await ProposeAsync(invoiceId, "agent:late")).GetProperty("amount").GetString());
     }
 }
