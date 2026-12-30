@@ -1,0 +1,56 @@
+@page "/login"
+@attribute [AllowAnonymous]
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@inject LedgerClient Ledger
+@inject NavigationManager Navigation
+
+<PageTitle>Sign in</PageTitle>
+<h1>Sign in</h1>
+<p>Use your own API key, the one that starts with <code>al_</code>.</p>
+
+<form method="post" @formname="login" @onsubmit="SignInAsync">
+    <AntiforgeryToken />
+    <label for="key">Your key</label>
+    <input id="key" type="password" name="Key" autocomplete="current-password" required />
+    <button class="yes">Sign in</button>
+</form>
+
+@if (_problem is not null)
+{
+    <p class="problem" role="alert">@_problem</p>
+}
+
+@code {
+    [CascadingParameter] private HttpContext Http { get; set; } = default!; // exists here, because this page is not interactive
+    [SupplyParameterFromForm] private string? Key { get; set; }
+    [SupplyParameterFromQuery] private string? ReturnUrl { get; set; }
+    private string? _problem;
+
+    private async Task SignInAsync()
+    {
+        try
+        {
+            var key = Key?.Trim() ?? "";
+            if (await Ledger.WhoIsAsync(key) is not { } name)
+            {
+                _problem = "This is not the key of a person.";
+                return;
+            }
+
+            // The key goes into the cookie, and ASP.NET Core encrypts the cookie. The browser cannot read it.
+            var claims = new[] { new Claim(ClaimTypes.Name, name), new Claim(LedgerClient.KeyClaim, key) };
+            await Http.SignInAsync(new ClaimsPrincipal(new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme)));
+        }
+        catch (LedgerException ex)
+        {
+            _problem = ex.Message;
+            return;
+        }
+        Navigation.NavigateTo(IsOurs(ReturnUrl) ? ReturnUrl! : "/");
+    }
+
+    /// <summary>Only paths on this site. Otherwise a link to our real sign-in page could end on a false copy of it.</summary>
+    private static bool IsOurs(string? url) => url is ['/', ..] and not ['/', '/' or '\\', ..];
+}

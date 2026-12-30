@@ -67,6 +67,10 @@ An agent may read, compare and propose payments; only deterministic C# rules
 - Telemetry only watches. No decision may depend on it, and it never replaces the audit log.
 - Spans, metrics and logs contain facts (ids, model, tokens, outcome), never prompts, answers, justifications or texts from documents.
 - A new program calls `AddTelemetry()` (web) or `Telemetry.Start()` (console), and is added to `src/AgentLedger.AppHost/Program.cs`.
+- `AgentLedger.Web` is only a window: no database, no reference to Core, no key of its own. It calls the API with the key of the person who is signed in.
+- A person may overrule `NeedsHuman`, never `Reject`. `ApproveAsync` runs all rules again under the lock. Nobody approves their own proposal.
+- Every decision of a person has a reason, and it goes into the audit log.
+- Texts of the AI or of a vendor are claims. Pages show them after our facts, in the `.claims` box, and never with `MarkupString`.
 
 ## Commands
 
@@ -90,3 +94,4 @@ An agent may read, compare and propose payments; only deterministic C# rules
   - Attack the system: `dotnet run --project tests/AgentLedger.Evals -- attack --label <name>` (slow, needs Ollama). "Wrong payments" must be 0.
   - Start everything: `aspire run` (dashboard: http://localhost:15080). Do not use `docker compose up` at the same time, and never `docker compose down -v`.
 - Look at the last runs: `aspire otel traces`. Cost per day: `dotnet run --project src/AgentLedger.Agent -- costs`
+- The web page: <http://localhost:5200>, started by `aspire run`. A new page also goes into `WebTests.Every_page_asks_who_you_are`.

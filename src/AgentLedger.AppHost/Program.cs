@@ -18,6 +18,9 @@ var ollama = builder.AddExternalService("ollama", "http://localhost:11434/").Wit
 var prompts = builder.Configuration["prompts"] ?? "false";
 const string CapturePrompts = "OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT";
 
+// The agent writes one file per run into this folder, and the page about costs adds them up.
+var runs = Path.GetFullPath("../../runs", builder.AppHostDirectory);
+
 // Brings the database up to date and ends. Only then may the API start.
 var migrations = builder.AddDotnetProject("migrations", "../AgentLedger.Api/AgentLedger.Api.csproj",
         options => options.ExcludeLaunchProfile = true) // it answers no requests, so it must not take port 5121
@@ -35,12 +38,19 @@ var mcp = builder.AddDotnetProject("mcp", "../AgentLedger.McpServer/AgentLedger.
     .WaitFor(api)
     .WithHttpHealthCheck("/health");
 
+// The approval inbox. It gets no key: each person signs in with their own.
+builder.AddDotnetProject("web", "../AgentLedger.Web/AgentLedger.Web.csproj")
+    .WithEnvironment("LedgerApi__BaseUrl", api.GetEndpoint("http"))
+    .WithEnvironment("AGENTLEDGER_RUNS", runs)
+    .WaitFor(api)
+    .WithHttpHealthCheck("/health");
+
 // The agent does not run all day. You start it with a button in the dashboard.
 builder.AddDotnetProject("agent", "../AgentLedger.Agent/AgentLedger.Agent.csproj")
     .WithArgs("all")
     .WithEnvironment("AGENTLEDGER_MCP", ReferenceExpression.Create($"{mcp.GetEndpoint("http")}/mcp"))
     .WithEnvironment("AGENTLEDGER_KEY", builder.AddParameter("agent-key", secret: true))
-    .WithEnvironment("AGENTLEDGER_RUNS", Path.GetFullPath("../../runs", builder.AppHostDirectory))
+    .WithEnvironment("AGENTLEDGER_RUNS", runs)
     .WithEnvironment(CapturePrompts, prompts)
     .WaitFor(mcp).WaitFor(ollama)
     .WithExplicitStart();

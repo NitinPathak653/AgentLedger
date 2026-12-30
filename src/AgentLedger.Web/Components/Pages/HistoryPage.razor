@@ -1,0 +1,53 @@
+@page "/history"
+@rendermode InteractiveServer
+@inject LedgerClient Ledger
+
+<PageTitle>History</PageTitle>
+<h1>Who decided what</h1>
+
+@if (_problem is not null)
+{
+    <p class="problem" role="alert">@_problem</p>
+}
+
+@if (_decisions is { Count: 0 })
+{
+    <p>No person has decided anything yet.</p>
+}
+else if (_decisions is not null)
+{
+    <table>
+        <thead><tr><th>When</th><th>Who</th><th>Decision</th><th>Vendor</th><th>Invoice</th><th class="number">Amount</th><th>Reason</th></tr></thead>
+        <tbody>
+            @foreach (var d in _decisions)
+            {
+                <tr>
+                    <td>@Show.Time(d.At)</td>
+                    <td>@d.Person</td>
+                    <td>@d.Decision</td>
+                    <td>@d.Vendor</td>
+                    <td><a href="review/@d.ProposalId">@d.InvoiceNumber</a></td>
+                    <td class="number">@Show.Money(d.Amount, d.Currency)</td>
+                    <td>@d.Reason</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<HumanDecision>? _decisions;
+    private string? _problem;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _decisions = await Ledger.HistoryAsync();
+        }
+        catch (LedgerException ex)
+        {
+            _problem = ex.Message;
+        }
+    }
+}

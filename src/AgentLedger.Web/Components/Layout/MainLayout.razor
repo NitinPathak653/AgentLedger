@@ -1,0 +1,25 @@
+﻿@inherits LayoutComponentBase
+
+<AuthorizeView>
+    <nav>
+        <strong>AgentLedger</strong>
+        <NavLink href="" Match="NavLinkMatch.All">Inbox</NavLink>
+        <NavLink href="history">History</NavLink>
+        <NavLink href="agents">Agents</NavLink>
+        <NavLink href="costs">Costs</NavLink>
+        <form method="post" action="logout">
+            <span>@context.User.Identity!.Name</span>
+            <button>Sign out</button>
+        </form>
+    </nav>
+</AuthorizeView>
+
+<main>
+    @Body
+</main>
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>

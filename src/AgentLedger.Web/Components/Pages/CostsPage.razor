@@ -1,0 +1,38 @@
+@page "/costs"
+@inject CostReader Reader
+@inject TimeProvider Clock
+
+<PageTitle>Costs</PageTitle>
+<h1>What the agent cost, last 14 days</h1>
+
+@if (_rows.Count == 0)
+{
+    <p>No runs in these days.</p>
+}
+else
+{
+    <table>
+        <thead><tr><th>Day (UTC)</th><th>Model</th><th class="number">Runs</th><th class="number">Not finished</th><th class="number">Tokens</th><th class="number">Seconds</th><th class="number">Cost</th></tr></thead>
+        <tbody>
+            @foreach (var row in _rows)
+            {
+                <tr>
+                    <td>@Show.Day(row.Day)</td>
+                    <td>@row.Model</td>
+                    <td class="number">@row.Runs</td>
+                    <td class="number">@row.NotFinished</td>
+                    <td class="number">@row.Tokens</td>
+                    <td class="number">@row.Seconds.ToString("F0")</td>
+                    <td class="number">$@row.CostUsd.ToString("F4", System.Globalization.CultureInfo.InvariantCulture)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<CostRow> _rows = [];
+
+    protected override void OnInitialized() =>
+        _rows = Reader.Load(DateOnly.FromDateTime(Clock.GetUtcNow().UtcDateTime), days: 14);
+}

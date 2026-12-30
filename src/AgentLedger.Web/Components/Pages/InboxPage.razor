@@ -1,0 +1,90 @@
+@page "/"
+@rendermode InteractiveServer
+@implements IDisposable
+@inject LedgerClient Ledger
+@inject TimeProvider Clock
+
+<PageTitle>Inbox</PageTitle>
+<h1>Waiting for you @(_inbox is null ? "" : $"({_inbox.Total})")</h1>
+
+@if (_problem is not null)
+{
+    <p class="problem" role="alert">@_problem</p>
+}
+
+@if (_inbox is { Total: 0 })
+{
+    <p>Nothing waits. New proposals appear here by themselves.</p>
+}
+else if (_inbox is not null)
+{
+    <table>
+        <thead><tr><th>Since</th><th>Vendor</th><th>Invoice</th><th class="number">Amount</th><th>Why it waits</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var item in _inbox.Oldest)
+            {
+                <tr @key="item.ProposalId">
+                    <td>@Age(item.CreatedAt)</td>
+                    <td>@item.Vendor</td>
+                    <td>@item.InvoiceNumber</td>
+                    <td class="number">@Show.Money(item.Amount, item.Currency)</td>
+                    <td>@item.WhyItWaits</td>
+                    <td><a href="review/@item.ProposalId">Review</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @if (_inbox.Total > _inbox.Oldest.Count)
+    {
+        <p>These are the @_inbox.Oldest.Count oldest of @_inbox.Total.</p>
+    }
+}
+
+@code {
+    private readonly CancellationTokenSource _closed = new();
+    private Inbox? _inbox;
+    private string? _problem;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender) _ = KeepFreshAsync(); // only in the live page, never while the server prepares the HTML
+    }
+
+    private async Task KeepFreshAsync()
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(5), Clock);
+        try
+        {
+            while (await timer.WaitForNextTickAsync(_closed.Token))
+                await InvokeAsync(async () =>
+                {
+                    await LoadAsync();
+                    StateHasChanged();
+                });
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException) { } // the person left the page
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _inbox = await Ledger.InboxAsync();
+            _problem = null;
+        }
+        catch (LedgerException ex)
+        {
+            _problem = ex.Message; // the old list stays, with this message above it
+        }
+    }
+
+    private string Age(DateTimeOffset since)
+    {
+        var age = Clock.GetUtcNow() - since;
+        return age.TotalDays >= 1 ? $"{(int)age.TotalDays} d" : age.TotalHours >= 1 ? $"{(int)age.TotalHours} h" : $"{Math.Max(0, (int)age.TotalMinutes)} min";
+    }
+
+    public void Dispose() => _closed.Cancel();
+}

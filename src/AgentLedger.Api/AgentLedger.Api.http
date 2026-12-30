@@ -312,3 +312,15 @@ Authorization: Bearer {{$dotenv AGENTLEDGER_HUMAN_KEY}}
 ### Fastlane, 17.80 EUR. Invoice date: 7 days ago
 POST {{baseUrl}}/dev/invoices/from-po/PO-1018?invoiceDate=2026-12-23
 Authorization: Bearer {{$dotenv AGENTLEDGER_HUMAN_KEY}}
+
+### Granite Furniture, 12,950 EUR
+POST {{baseUrl}}/dev/invoices/from-po/PO-1019
+Authorization: Bearer {{$dotenv AGENTLEDGER_HUMAN_KEY}}
+
+### Granite Furniture, 7,137 EUR
+POST {{baseUrl}}/dev/invoices/from-po/PO-1021
+Authorization: Bearer {{$dotenv AGENTLEDGER_HUMAN_KEY}}
+
+### Everything that a person needs for one decision (paste the id of a proposal)
+GET {{baseUrl}}/approvals/paste-the-id-here
+Authorization: Bearer {{$dotenv AGENTLEDGER_HUMAN_KEY}}

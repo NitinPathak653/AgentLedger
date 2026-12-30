@@ -1,0 +1,70 @@
+@page "/agents"
+@rendermode InteractiveServer
+@inject LedgerClient Ledger
+
+<PageTitle>Agents</PageTitle>
+<h1>Agents and their limits</h1>
+
+@if (_problem is not null)
+{
+    <p class="problem" role="alert">@_problem</p>
+}
+
+<label for="reason">Why do you switch? This goes into the audit log, with your name.</label>
+<input id="reason" maxlength="1000" @bind="_reason" @bind:event="oninput" />
+
+@foreach (var agent in _policies.GroupBy(p => p.RequestedBy))
+{
+    var on = agent.Any(p => p.IsEnabled);
+    <section>
+        <h2>@agent.Key: @(on ? "on" : "OFF")</h2>
+        <table>
+            <thead><tr><th>Currency</th><th class="number">A person looks above</th><th class="number">Never above</th><th class="number">Per day without a person</th></tr></thead>
+            <tbody>
+                @foreach (var p in agent)
+                {
+                    <tr>
+                        <td>@p.Currency</td>
+                        <td class="number">@Show.Money(p.HumanReviewThreshold, p.Currency)</td>
+                        <td class="number">@Show.Money(p.MaxSinglePayment, p.Currency)</td>
+                        <td class="number">@Show.Money(p.DailyBudget, p.Currency)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <button class="@(on ? "no" : "yes")" disabled="@(_busy || _reason.Trim().Length < 5)" @onclick="() => SwitchAsync(agent.Key, !on)">
+            Switch @(on ? "off" : "on")
+        </button>
+    </section>
+}
+
+@code {
+    private List<AgentPolicy> _policies = [];
+    private string? _problem;
+    private string _reason = "";
+    private bool _busy;
+
+    protected override Task OnInitializedAsync() => TryAsync(() => Task.CompletedTask);
+
+    private Task SwitchAsync(string agent, bool enabled) => TryAsync(async () =>
+    {
+        await Ledger.SwitchAgentAsync(agent, enabled, _reason.Trim());
+        _reason = "";
+    });
+
+    private async Task TryAsync(Func<Task> work)
+    {
+        _busy = true;
+        _problem = null;
+        try
+        {
+            await work();
+            _policies = await Ledger.AgentPoliciesAsync();
+        }
+        catch (LedgerException ex)
+        {
+            _problem = ex.Message;
+        }
+        _busy = false;
+    }
+}

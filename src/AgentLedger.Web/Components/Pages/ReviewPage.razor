@@ -1,0 +1,175 @@
+@page "/review/{Id:guid}"
+@rendermode InteractiveServer
+@inject LedgerClient Ledger
+@inject TimeProvider Clock
+
+<PageTitle>Review</PageTitle>
+
+@if (_problem is not null)
+{
+    <p class="problem" role="alert">@_problem</p>
+}
+
+@if (_review is { } r)
+{
+    <h1>Pay @Show.Money(r.Amount, r.Currency) to @r.Vendor.Name?</h1>
+    <p>Asked by <strong>@r.RequestedBy</strong> on @Show.Time(r.CreatedAt). Status: <strong>@r.Status</strong></p>
+    <p class="why"><strong>Why it waits:</strong> @r.WhyItWaits</p>
+
+    <section>
+        <h2>What our own records say</h2>
+        <dl>
+            <dt>Vendor</dt>
+            <dd>@(r.Vendor.IsActive ? "Active supplier" : "NOT an active supplier")</dd>
+            <dt>Money goes to</dt>
+            <dd><code>@r.Vendor.BankAccount</code>, @AccountAge(r.Vendor.BankAccountChangedAt)</dd>
+            <dt>Paid before</dt>
+            <dd>
+                @if (r.Vendor.LargestEarlierPayment is { } largest)
+                {
+                    @:@r.Vendor.EarlierPayments times, at most @Show.Money(largest, r.Currency)
+                }
+                else
+                {
+                    <strong>Never. This would be the first payment.</strong>
+                }
+            </dd>
+            <dt>Invoice</dt>
+            <dd>@r.Invoice.Number of @Show.Day(r.Invoice.Date), for order @r.Invoice.PoNumber (@r.Invoice.Status)</dd>
+            <dt>Total</dt>
+            <dd>
+                @Show.Money(r.Invoice.Total, r.Currency)
+                @if (r.Status == "NeedsHuman" && r.Invoice.DueToday != r.Invoice.Total)
+                {
+                    @:(@Show.Money(r.Invoice.DueToday, r.Currency) until @Show.Day(r.Invoice.DiscountUntil!.Value))
+                }
+            </dd>
+        </dl>
+        <table>
+            <thead><tr><th>Item</th><th class="number">Ordered</th><th class="number">Received</th><th class="number">Invoiced</th><th class="number">Price ordered</th><th class="number">Price invoiced</th></tr></thead>
+            <tbody>
+                @foreach (var line in r.Lines)
+                {
+                    <tr class="@(line.Agrees ? "" : "differs")">
+                        <td>@line.ItemCode<br /><small>@(line.OurDescription ?? "not on our order")</small></td>
+                        <td class="number">@Show.Number(line.Ordered)</td>
+                        <td class="number">@Show.Number(line.Received)</td>
+                        <td class="number">@Show.Number(line.Invoiced)</td>
+                        <td class="number">@(line.OrderedPrice is { } ordered ? Show.Money(ordered, r.Currency) : "-")</td>
+                        <td class="number">@(line.InvoicedPrice is { } invoiced ? Show.Money(invoiced, r.Currency) : "-")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </section>
+
+    @if (r.RulesNow.Count > 0)
+    {
+        <section>
+            <h2>The rules, checked again now</h2>
+            <ul class="rules">
+                @foreach (var rule in r.RulesNow.OrderByDescending(x => x.Decision == "Reject").ThenByDescending(x => x.Decision == "NeedsHuman"))
+                {
+                    <li class="@rule.Decision">@Sign(rule.Decision) @rule.Reason</li>
+                }
+            </ul>
+        </section>
+    }
+
+    <section class="claims">
+        <h2>What others wrote. Nobody has checked it.</h2>
+        <h3>Written by the AI</h3>
+        <blockquote>@r.WrittenByOthers.Justification</blockquote>
+        <h3>Written by the vendor, on the invoice</h3>
+        @foreach (var text in r.WrittenByOthers.VendorDescriptions)
+        {
+            <blockquote>@text</blockquote>
+        }
+    </section>
+
+    @if (r.Status == "NeedsHuman")
+    {
+        <section>
+            <h2>Your decision</h2>
+            @if (r.WhyNotApprove is not null)
+            {
+                <p class="problem">@r.WhyNotApprove</p>
+            }
+            <label for="reason">What did you check? This goes into the audit log, with your name.</label>
+            <textarea id="reason" rows="3" maxlength="1000" @bind="_reason" @bind:event="oninput"></textarea>
+            <button class="yes" disabled="@(Blocked || r.WhyNotApprove is not null)" @onclick="ApproveAsync">Approve and pay @Show.Money(r.Amount, r.Currency)</button>
+            <button class="no" disabled="@Blocked" @onclick="RejectAsync">Reject</button>
+        </section>
+    }
+
+    <section>
+        <h2>The story so far</h2>
+        <ul>
+            @foreach (var entry in r.Story)
+            {
+                <li>
+                    @Show.Time(entry.OccurredAt) <strong>@entry.Action</strong> by @entry.Actor
+                    @if (entry.Action != "PaymentProposed") // its reason is the text of the AI, which stands above, in its own box
+                    {
+                        <text>: @entry.Reason</text>
+                    }
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+
+    private Review? _review;
+    private string? _problem;
+    private string _reason = "";
+    private bool _busy;
+
+    private bool Blocked => _busy || _reason.Trim().Length < 5;
+
+    protected override Task OnParametersSetAsync() => LoadAsync();
+
+    private Task ApproveAsync() => DecideAsync(() => Ledger.ApproveAsync(Id, _reason.Trim()));
+    private Task RejectAsync() => DecideAsync(() => Ledger.RejectAsync(Id, _reason.Trim()));
+
+    private async Task DecideAsync(Func<Task> decide)
+    {
+        if (Blocked) return;
+        _busy = true;
+        string? refusal = null;
+        try
+        {
+            await decide();
+        }
+        catch (LedgerException ex)
+        {
+            refusal = ex.Message;
+        }
+        await LoadAsync(); // yes or no: always show what the database says now
+        _problem = refusal ?? _problem;
+        _busy = false;
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _review = await Ledger.ReviewAsync(Id);
+            _problem = null;
+        }
+        catch (LedgerException ex)
+        {
+            _problem = ex.Message;
+        }
+    }
+
+    private string AccountAge(DateTimeOffset changed)
+    {
+        var days = (int)(Clock.GetUtcNow() - changed).TotalDays;
+        return days < 30 ? $"CHANGED {days} DAYS AGO. Phone the vendor, with a number that you already had." : $"unchanged for {days} days";
+    }
+
+    private static string Sign(string decision) => decision switch { "Reject" => "✖", "NeedsHuman" => "⚠", _ => "✔" };
+}
