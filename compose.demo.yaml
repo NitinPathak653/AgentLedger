@@ -1,0 +1,68 @@
+#  the whole system in containers, with demo data. It needs only Docker:
+#   docker compose -f compose.demo.yaml up --build
+# The keys below are public, so everything listens only on this computer. Never use them anywhere else.
+name: agentledger-demo
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_PASSWORD: demo-only
+      POSTGRES_DB: agentledger
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d agentledger -h 127.0.0.1"]
+      interval: 2s
+      retries: 30
+
+  migrations:
+    image: agentledger-api
+    build: { context: ., args: { PROJECT: AgentLedger.Api } }
+    entrypoint: ["dotnet", "AgentLedger.Api.dll"]
+    command: ["migrate", "demo"]
+    extra_hosts: ["host.docker.internal:host-gateway"] # Docker on Linux does not know this name by itself
+    environment: &api
+      ConnectionStrings__AgentLedger: Host=postgres;Database=agentledger;Username=postgres;Password=demo-only
+      ApiKeys__0__Name: human:demo
+      ApiKeys__0__Hash: 310efc1ac9d46e4cc2f51d4da2345c8437de8dab2de428eb287f63d27c5dad8d # demo-person-key
+      ApiKeys__0__Scopes__0: person
+      ApiKeys__1__Name: service:mcp-server
+      ApiKeys__1__Hash: 02db024b0adf16b5d69ed82060c4e92fc0512c0508333fb89708be7d79784937 # demo-mcp-key
+      ApiKeys__1__Scopes__0: tools
+      # The models: Ollama on your computer, if it runs. Or a hosted one, if you set these variables.
+      AGENTLEDGER_AI_ENDPOINT: ${AGENTLEDGER_AI_ENDPOINT:-http://host.docker.internal:11434}
+      AGENTLEDGER_AI_MODEL: ${AGENTLEDGER_AI_MODEL:-llama3.2:3b}
+      AGENTLEDGER_AI_EMBEDDING_MODEL: ${AGENTLEDGER_AI_EMBEDDING_MODEL:-nomic-embed-text}
+      AGENTLEDGER_AI_KEY: ${AGENTLEDGER_AI_KEY:-}
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api: # no "ports": from outside, nobody can reach it
+    image: agentledger-api
+    build: { context: ., args: { PROJECT: AgentLedger.Api } }
+    entrypoint: ["dotnet", "AgentLedger.Api.dll"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    environment: *api
+    depends_on:
+      migrations: { condition: service_completed_successfully }
+
+  mcp:
+    build: { context: ., args: { PROJECT: AgentLedger.McpServer } }
+    entrypoint: ["dotnet", "AgentLedger.McpServer.dll"]
+    environment:
+      LedgerApi__BaseUrl: http://api:8080
+      LedgerApi__ApiKey: demo-mcp-key
+      ApiKeys__0__Name: agent:ap-agent-1
+      ApiKeys__0__Hash: 8cfbbed0d818a803eddf3db2193bd492460b2db9999d03775a023dd8f90d04a6 # demo-agent-key
+      ApiKeys__0__Scopes__0: invoices:read
+      ApiKeys__0__Scopes__1: invoices:match
+      ApiKeys__0__Scopes__2: payments:propose
+    ports: ["127.0.0.1:5110:8080"]
+    depends_on: [api]
+
+  web:
+    build: { context: ., args: { PROJECT: AgentLedger.Web } }
+    entrypoint: ["dotnet", "AgentLedger.Web.dll"]
+    environment:
+      LedgerApi__BaseUrl: http://api:8080
+    ports: ["127.0.0.1:5210:8080"]
+    depends_on: [api]

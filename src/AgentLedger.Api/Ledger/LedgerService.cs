@@ -25,7 +25,7 @@ public class LedgerService(AgentLedgerDbContext db, TimeProvider clock)
 
     public async Task<JournalEntry> PayAsync(PaymentProposal proposal, CancellationToken cancellationToken)
     {
-        var invoice = await db.Invoices.SingleAsync(i => i.Id == proposal.InvoiceId, cancellationToken);
+        var invoice = (await db.Invoices.FindAsync([proposal.InvoiceId], cancellationToken))!;
 
         var entry = LedgerPostings.Payment(proposal, invoice, clock.GetUtcNow()); // throws unless approved
         invoice.MarkPaid();                                                       // throws unless Matched

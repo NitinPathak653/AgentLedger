@@ -71,6 +71,9 @@ An agent may read, compare and propose payments; only deterministic C# rules
 - A person may overrule `NeedsHuman`, never `Reject`. `ApproveAsync` runs all rules again under the lock. Nobody approves their own proposal.
 - Every decision of a person has a reason, and it goes into the audit log.
 - Texts of the AI or of a vendor are claims. Pages show them after our facts, in the `.claims` box, and never with `MarkupString`.
+- The API never gets a public address. Only `web` and `mcp` are external.
+- Between `LockAsync` and the commit, every question to the database costs throughput. Use `FindAsync` for entities that are already loaded.
+- No secret in an image, in `compose.demo.yaml` or in the AppHost. The demo keys are public on purpose and work only on this computer.
 
 ## Commands
 
@@ -95,3 +98,11 @@ An agent may read, compare and propose payments; only deterministic C# rules
   - Start everything: `aspire run` (dashboard: http://localhost:15080). Do not use `docker compose up` at the same time, and never `docker compose down -v`.
 - Look at the last runs: `aspire otel traces`. Cost per day: `dotnet run --project src/AgentLedger.Agent -- costs`
 - The web page: <http://localhost:5200>, started by `aspire run`. A new page also goes into `WebTests.Every_page_asks_who_you_are`.
+- Demo in containers: `docker compose -f compose.demo.yaml up --build -d`, then <http://localhost:5210> with `demo-person-key`
+- Load test: `k6 run -e RUN=1 tests/load/propose.js` against the launch profile `load`. Every run needs a new `RUN` number.
+- Azure: `aspire publish` shows the plan, `aspire deploy` costs money, `aspire destroy` removes everything.
+
+
+## Never without asking me
+- `aspire deploy` and `aspire destroy`
+- `docker compose down -v` with the normal `compose.yaml`

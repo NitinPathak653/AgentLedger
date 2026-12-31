@@ -24,4 +24,9 @@
     <ProjectReference Include="..\AgentLedger.ServiceDefaults\AgentLedger.ServiceDefaults.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- the container needs the sample contracts for the demo data. -->
+    <None Include="..\..\data\contracts\*.md" Link="contracts\%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

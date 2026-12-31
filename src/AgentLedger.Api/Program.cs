@@ -8,6 +8,7 @@ using AgentLedger.Api.Vendors;
 using AgentLedger.Core.Policy;
 using AgentLedger.ServiceDefaults;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using AgentLedger.AI;
 using AgentLedger.AI.Extraction;
 using AgentLedger.Api.Invoices;
@@ -26,7 +27,10 @@ builder.Services.AddProblemDetails(); // every error has the same JSON shape
 builder.Services.AddValidation();     // checks [Required], [StringLength], ... before the endpoint runs
 
 builder.Services.AddDbContext<AgentLedgerDbContext>(options => options
-    .UseNpgsql(builder.Configuration.GetConnectionString("AgentLedger"), npgsql => npgsql.UseVector())
+    .UseNpgsql(new NpgsqlConnectionStringBuilder(builder.Configuration.GetConnectionString("AgentLedger"))
+    {
+        MaxPoolSize = 20, // the default is 100, and that is more than a small Postgres can give us
+    }.ConnectionString, npgsql => npgsql.UseVector())
     .UseSeeding((db, _) => SeedData.Seed(db))
     .UseAsyncSeeding((db, _, cancellationToken) => SeedData.SeedAsync(db, cancellationToken)));
 
@@ -52,10 +56,11 @@ builder.Services.AddScoped<PaymentPlanService>();
 
 var app = builder.Build();
 
-if (args.Contains("migrate")) // Step 18: only bring the database up to date, then end. Aspire does this before it starts the API.
+if (args.Contains("migrate")) // only bring the database up to date, then end. Aspire does this before it starts the API.
 {
     await using var scope = app.Services.CreateAsyncScope();
     await scope.ServiceProvider.GetRequiredService<AgentLedgerDbContext>().Database.MigrateAsync();
+    if (args.Contains("demo")) await DemoData.AddAsync(scope.ServiceProvider); // something to look at
     return;
 }
 

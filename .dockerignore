@@ -1,0 +1,11 @@
+# What must not get into an image: secrets first, then everything that is only big.
+**/.env
+**/.env.*
+**/bin
+**/obj
+**/runs
+.git
+.vs
+.vscode
+.idea
+.claude

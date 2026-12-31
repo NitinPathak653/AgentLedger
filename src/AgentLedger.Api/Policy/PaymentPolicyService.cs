@@ -34,10 +34,10 @@ public class PaymentPolicyService(AgentLedgerDbContext db, PolicyEngine engine, 
         var now = clock.GetUtcNow();
         var currency = proposal.Amount.Currency;
 
-        var invoice = await db.Invoices.SingleAsync(i => i.Id == proposal.InvoiceId, ct);
+        var invoice = (await db.Invoices.FindAsync([proposal.InvoiceId], ct))!; // no question to the database if it is already loaded
 
         // The vendor comes from the invoice, not from the proposal: the allowlist rule compares the two.
-        var vendor = await db.Vendors.SingleAsync(v => v.Id == invoice.VendorId, ct);
+        var vendor = (await db.Vendors.FindAsync([invoice.VendorId], ct))!;
 
         var policy = await db.AgentPolicies.SingleOrDefaultAsync(
             a => a.RequestedBy == proposal.RequestedBy && a.Currency == currency, ct);

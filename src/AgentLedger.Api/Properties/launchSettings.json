@@ -10,13 +10,17 @@
         "ASPNETCORE_ENVIRONMENT": "Development"
       }
     },
-    "https": {
+    "load": {
       "commandName": "Project",
       "dotnetRunMessages": true,
       "launchBrowser": false,
-      "applicationUrl": "https://localhost:7048;http://localhost:5116",
+      "applicationUrl": "http://localhost:5199",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Production",
+        "ConnectionStrings__AgentLedger": "Host=localhost;Port=5432;Database=agentledger_load;Username=postgres;Password=agentledger-dev",
+        "ApiKeys__0__Name": "service:load-test",
+        "ApiKeys__0__Hash": "5663e03b229f61229b942db9a93fb6506c66542276af3b91a72e87898789154a",
+        "ApiKeys__0__Scopes__0": "tools"
       }
     }
   }
